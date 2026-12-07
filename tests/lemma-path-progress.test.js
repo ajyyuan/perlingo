@@ -38,7 +38,7 @@ test('real completion records a transient change and returning home consumes it 
  const t={...createTest('typed',ids),index:9,firstCorrect:10,feedback:{correct:true,response:'answer'}};
  const data={...fresh(),practiced:{},flows:{0:{phase:'choice',batch:0,index:9,test:t}}};
  const changes=[];
- const context={data,view:'study',app:{innerHTML:''},roadmapSelection:null,pendingPathChange:null,unmount:()=>{},pathSnapshot,pathChange,advanceTest,finishTest,completedCount,save(){},activeTest:()=>data.flows[0].test,flow:()=>data.flows[0],renderRoadmap:()=>'<path>',animatePathProgress:(host,c)=>{changes.push(c);return ()=>{};},completionFeedback:{celebrate(){}},render(){if(context.view==='home')runInNewContext('home()',context);}};
+ const context={data,view:'study',app:{innerHTML:''},roadmapSelection:null,pendingPathChange:null,unmount:()=>{},pathSnapshot,pathChange,advanceTest,finishTest,completedCount,save(){},activeTest:()=>data.flows[0].test,flow:()=>data.flows[0],renderRoadmap:()=>'<path>',animatePathProgress:(host,c)=>{changes.push(c);return ()=>{};},completionFeedback:{celebrate(){},play(){}},render(){if(context.view==='home')runInNewContext('home()',context);}};
  runInNewContext(home+'\n'+handler,context);runInNewContext("act('continue')",context);
  assert.equal(data.flows[0].phase,'complete');assert.equal(context.pendingPathChange.kind,'batch');assert.equal(changes.length,0);
  runInNewContext("act('home')",context);assert.equal(changes.length,1);assert.equal(context.pendingPathChange,null);

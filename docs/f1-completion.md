@@ -1,6 +1,8 @@
-# F1 · Completion celebration
+# F1 · Completion celebration baseline
 
-Implemented locally December 6, 2026; approved for local commit. Not published. F6 will revisit the animation for a more expressive payoff.
+Current follow-up: [F4 + F6 coordinated rewards](f4-sound-design.md) supersede the motion and sound described below. F3 now routes Continue back through the roadmap. The following is the historical F1 baseline, committed as `699d1dff32`.
+
+Implemented locally December 6, 2026; approved for local commit. Not published.
 
 Completed ten-word batches, the fifth batch, recognition sets, day challenges and context reviews now use a dedicated completion screen. The screen shows the actual completed test size, the original first-try score (including partial-pass labels), and five batch markers plus recognition status when applicable. Finishing the fifth batch celebrates recall practice while explicitly identifying recognition as the next test; it does not mark the set complete prematurely.
 

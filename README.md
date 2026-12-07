@@ -1,6 +1,8 @@
-F3 is implemented locally for review: Continue returns to the roadmap, plays its progress animation, then opens the highlighted next lesson card. Starting the lesson still requires a click. [Behavior, preview and checks](docs/f3-continuation.md).
+Reward melodies now share a rising family: batch do–mi–so–do, set do–re–mi–so–do, day do–re–mi–so–ti–do with the chord on its final do. [Preview](http://localhost:5173/lemmas/sound-preview.html) · select Day challenge. Local review pending.
 
-F1 completion celebration (`699d1dff32`) and F2 animated path progress (`0e078a7542`) are committed. F4 sound design, F5 verification and F6 richer celebration choreography remain planned. [F-series task list](docs/roadmap.md). No publication.
+F4 + F6 are combined into a local reward choreography prototype: medal wind-up and landing, rolling results, batch payoff, and a token landing on the roadmap, with a shared layered sound score. The earlier simple-chime F4 pass was rejected and replaced. [Audition and checks](docs/f4-sound-design.md).
+
+F3 (open the next card after returning to the roadmap) is committed as `f832c9b5d1`. F1 (`699d1dff32`) and F2 (`0e078a7542`) are committed. F5 broader polish remains planned; the combined F4/F6 prototype awaits review. [F-series task list](docs/roadmap.md). No publication.
 
 Local highlight refinement: current/selected path nodes use their existing color, callout and inset border instead of detached green rings. Keyboard focus remains visible. Approved for local commit; the preceding roadmap is committed as `c280e2742e`.
 

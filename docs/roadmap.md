@@ -1,14 +1,14 @@
 # F series — rewarding lesson experience
 
-F1 is committed as `699d1dff32`. F2 is committed as `0e078a7542`. F3 is implemented locally for review; F4–F6 remain planned. The interactive roadmap and highlight cleanup are committed. Full-pass and recognition mechanics remain in place.
+F1 is committed as `699d1dff32`. F2 is committed as `0e078a7542`. F3 is committed as `f832c9b5d1`. F4 and F6 are now one coordinated local prototype for review; the earlier standalone sound pass was rejected. F5 remains planned. The interactive roadmap and highlight cleanup are committed. Full-pass and recognition mechanics remain in place.
 
 - **F1 · Completion celebration — committed baseline.** Animated completion screen with actual lesson results, honest first-try scores and batch/recognition status. [Behavior and preview](f1-completion.md).
 - **F2 · Path progress animation — committed.** One-time batch/node completion motion, progress updates and next-step cues without shifting the roadmap. [Behavior and preview](f2-path-progress.md).
-- **F3 · Open the next lesson card — local review.** Continue returns to the roadmap; after its progress animation, the highlighted lesson card opens automatically. Starting/resuming still requires a click. [Behavior and preview](f3-continuation.md).
-- **F4 · Sound design.** A cohesive set of satisfying completion, progress and subtle interaction sounds, synchronized with motion. Respect the existing sound preference, keep pronunciation clear, and preserve quiet answer feedback and the French Thomas voice preference. Exact sounds remain to be designed and auditioned.
+- **F3 · Open the next lesson card — committed.** Continue returns to the roadmap; after its progress animation, the highlighted lesson card opens automatically. Starting/resuming still requires a click. [Behavior and preview](f3-continuation.md).
+- **F4 + F6 · Sound and reward choreography — local review.** One finish-to-path sequence: medal anticipation/landing, rolling results, batch payoff and a path token, with a shared musical score. Shared mute, cancellation and pronunciation behavior retained. [Audition and checks](f4-sound-design.md).
 - **F5 · Polish and verification.** Check the entire finish-to-next flow on desktop/mobile, motion and sound timing, mute behavior, reduced motion and saved-progress restoration; user review before committing implementation.
 
-- **F6 · Celebration choreography.** Revisit F1 with a much more expressive, satisfying sequence: richer motion, stronger anticipation and payoff, and coordinated sound. The current F1 is an accepted baseline, not the final animation target.
+- **F6 · Merged into F4 above.** The user requested that motion and sound be designed together. The coordinated prototype is uncommitted and awaiting experiential review.
 
 Later ideas, not yet specified: timed sessions/commitments and further gamification. SRS, additional forms/context work and post-program retention remain paused. Smooth, satisfying motion and clean, functional UI are ongoing requirements.
 

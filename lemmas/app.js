@@ -30,7 +30,7 @@ import {mountNote,notesOwnKeyboard,esc} from './note-view.js';
 import {KEY,idsForSet} from './session.js';
 import {createLemmaVoice} from './pronunciation.js';
 const app=document.querySelector('#app'),warning=document.querySelector('#storage');
-const voice=createLemmaVoice({onOpen:()=>{dictation.cancel();answerAudio.stop();}});
+const voice=createLemmaVoice({onOpen:()=>{dictation.cancel();completionFeedback.stop();answerAudio.stop();}});
 voice.watchCard(app);
 const answerAudio=createAnswerFeedback(voice,window.AudioContext||window.webkitAudioContext,{cueGain:.055*10});
 const dictation=createRecordedDictation({
@@ -58,6 +58,7 @@ let roadmapSelection=null,pendingPathChange=null;
 function home(){
  const change=pendingPathChange?.day===data.day?pendingPathChange:null;pendingPathChange=null;
  app.innerHTML=renderRoadmap(data,{selectedNode:roadmapSelection});
+ if(change)completionFeedback.play('progress');
  if(change)unmount=animatePathProgress(app,change,{onComplete:()=>{
   if(!change.nextKey||view!=='home'||roadmapSelection||document.querySelector('dialog[open]'))return;
   const node=app.querySelector(`[data-node="${change.nextKey}"]`),rect=node?.getBoundingClientRect();
@@ -80,7 +81,7 @@ function closeLessonDetails(restoreFocus=true){
 function inspectLesson(key){
  if(!roadmapModel(data).nodes.some(n=>n.key===key))return;
  if(roadmapSelection===key){closeLessonDetails();return;}
- roadmapSelection=key;render('#lesson-detail .journey-continue');
+ roadmapSelection=key;render('#lesson-detail .journey-continue');completionFeedback.play('select');
  const anchor=app.querySelector('#lesson-detail'),trail=app.querySelector('.trail');
  const node=app.querySelector(`[data-node="${key}"]`);
  if(anchor&&trail&&node){
@@ -122,6 +123,12 @@ function testView(){
 }
 
 const completionFeedback=createCompletionFeedback({enabled:()=>data.answerSound!==false});
+function syncSoundControls(){document.querySelectorAll('[data-action="answer-sound"],#reward-sound').forEach(b=>{b.textContent=`Sound ${data.answerSound!==false?'on':'off'}`;b.setAttribute('aria-pressed',String(data.answerSound!==false));});}
+function toggleSound(){if(!data)return;data.answerSound=data.answerSound===false;save();completionFeedback.stop();if(!data.answerSound)answerAudio.stop();syncSoundControls();}
+document.querySelector('#reward-sound').onclick=toggleSound;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)completionFeedback.stop();});
+window.addEventListener('pagehide',()=>completionFeedback.stop());
+
 function testDone(){
  app.innerHTML=renderCompletion(completionSummary(data),button('home','Continue →')+(data.activeExam?`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`:''));
 }
@@ -156,13 +163,15 @@ searchDialog.addEventListener('keydown',e=>{
  selectSearchRow(next);input.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});
 });
 function canSearch(){return searchAllowed(view,data.activeExam||['choice','test'].includes(flow().phase)?activeTest():null);}
-function browse(){if(!canSearch())return;searchAnchor=document.activeElement;dictation.cancel();answerAudio.stop();searchDialog.querySelector('#search').value=search;renderList();searchDialog.showModal();searchDialog.querySelector('#search').focus();}
+function browse(){if(!canSearch())return;searchAnchor=document.activeElement;dictation.cancel();completionFeedback.stop();answerAudio.stop();searchDialog.querySelector('#search').value=search;renderList();searchDialog.showModal();searchDialog.querySelector('#search').focus();}
 function renderList(){const q=search.trim().toLocaleLowerCase(),matches=searchCards(deck,q);searchDialog.querySelector('#matches').textContent=`${matches.length} cards${matches.length>100?' · Showing first 100':''}`;searchDialog.querySelector('#list').innerHTML=matches.slice(0,100).map((c,i)=>`<a id="search-result-${i}" role="option" tabindex="-1" class="search-row" data-lemma-card="${esc(c.id)}" href="${esc(exampleNoteHref(c.id,{set:Math.ceil(c.rank/50)}))}"><span lang="es">${highlightMatch(c.lemma,q)}<small>${esc(c.partOfSpeech)}</small></span><span>${highlightMatch(c.meaning,q)}</span></a>`).join('');selectSearchRow(searchDialog.querySelector('.search-row'));searchDialog.querySelector('#list').scrollTop=0;}
 function render(focus){
- unmount();unmount=()=>{};answerAudio.stop();dictation.cancel();document.body.dataset.view=view;
+ unmount();unmount=()=>{};completionFeedback.stop();answerAudio.stop();dictation.cancel();document.body.dataset.view=view;
  if(view==='study'&&!data.activeExam)data.day=Math.floor(data.set/SETS_PER_DAY);
  document.querySelector('#total-progress').textContent=`Day ${data.day+1} · ${data.day>=10?'Recall':`${practiced(data.day)} / ${WORDS_PER_DAY} practiced`}`;
  if(view==='home')home();else study();
+ syncSoundControls();
+ document.querySelector('#reward-sound').hidden=Boolean(app.querySelector('[data-action="answer-sound"]'));
  const searchButton=document.querySelector('#browse');searchButton.disabled=!canSearch();
  searchButton.title=searchButton.disabled?'Search is available after checking or revealing the answer':'';
  if(searchButton.disabled&&searchDialog.open)searchDialog.close();
@@ -190,7 +199,7 @@ function act(action){
  let justCompleted=false;
  if(action==='home'){roadmapSelection=null;view='home';save();render();return;}
  if(view!=='study')return;
- if(action==='answer-sound'){data.answerSound=data.answerSound===false;save();if(!data.answerSound)answerAudio.stop();const b=app.querySelector('[data-action="answer-sound"]');b.textContent=`Sound ${data.answerSound?'on':'off'}`;b.setAttribute('aria-pressed',String(data.answerSound));return;}
+ if(action==='answer-sound'){toggleSound();return;}
  if(['restart-exam','cancel-restart','confirm-restart'].includes(action)){
   const control=app.querySelector('.restart-control');if(!control||!data.activeExam)return;
   if(action==='confirm-restart'){if(control.dataset.confirmExam===data.activeExam)openExam(data.activeExam,true);return;}
@@ -202,7 +211,7 @@ function act(action){
  if(action==='notes'){studyCard?.openNotes();return;}
  if(action==='next'){openSet(Math.min(29,data.set+1));return;}
  if(action==='next-day'){data.day=Math.min(DAY_COUNT-1,data.day+1);view='home';save();render();return;}
- if(action==='dictate'){const b=app.querySelector('[data-action="dictate"]');if(b?.dataset.listening==='true')dictation.stop();else{answerAudio.stop();dictation.start();}return;}
+ if(action==='dictate'){const b=app.querySelector('[data-action="dictate"]');if(b?.dataset.listening==='true')dictation.stop();else{completionFeedback.stop();answerAudio.stop();dictation.start();}return;}
  if(action==='skip'){submit('');return;}
  if(action==='continue'){
   const t=activeTest();if(!t?.feedback)return;
@@ -211,9 +220,9 @@ function act(action){
   if(justCompleted)pendingPathChange=pathChange(previousPath,data);
  }else if(!data.activeExam)data.flows[data.set]=transition(flow(),action,idsForSet(deck,data.set));
  data.practiced[data.set]=Math.max(data.practiced[data.set]||0,completedCount(flow()));save();render('#answer, [data-action="start-test"]');
- if(justCompleted)completionFeedback.celebrate(app);
+ if(justCompleted)completionFeedback.celebrate(app,data.activeExam?'day':flow().phase==='done'?'set':'batch');
 }
-function speak(text){answerAudio.stop();dictation.cancel();const mic=app.querySelector('[data-action="dictate"]');if(mic){mic.dataset.listening='false';mic.setAttribute('aria-pressed','false');mic.dataset.state='cancelled';mic.setAttribute('aria-label','Dictate answer');}voice.speak(text,'es-ES','Spanish',({message})=>{const s=document.querySelector('#audio-status');if(s)s.textContent=message||'';});}
+function speak(text){completionFeedback.stop();answerAudio.stop();dictation.cancel();const mic=app.querySelector('[data-action="dictate"]');if(mic){mic.dataset.listening='false';mic.setAttribute('aria-pressed','false');mic.dataset.state='cancelled';mic.setAttribute('aria-label','Dictate answer');}voice.speak(text,'es-ES','Spanish',({message})=>{const s=document.querySelector('#audio-status');if(s)s.textContent=message||'';});}
 document.querySelector('#home').onclick=()=>{if(deck){roadmapSelection=null;view='home';render();}};
 document.querySelector('#browse').onclick=()=>{if(deck)browse();};
 app.addEventListener('click',e=>{
@@ -279,7 +288,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){answerAudio.stop();dictation.cancel();}});window.addEventListener('pagehide',()=>{answerAudio.stop();dictation.cancel();});
 try{
- const response=await fetch('/lemmas/data/deck.json');if(!response.ok)throw Error('deck');const source=await response.json(),library=await loadNotes();notes=new Map(library.notes.map(n=>[n.id,n]));concepts=library.concepts;retryForms=createRetryForms(library.notes,library.contexts.values());bindCardPreview({notes:library.notes,concepts,voice,onOpen:()=>{dictation.cancel();answerAudio.stop();}});
+ const response=await fetch('/lemmas/data/deck.json');if(!response.ok)throw Error('deck');const source=await response.json(),library=await loadNotes();notes=new Map(library.notes.map(n=>[n.id,n]));concepts=library.concepts;retryForms=createRetryForms(library.notes,library.contexts.values());bindCardPreview({notes:library.notes,concepts,voice,onOpen:()=>{dictation.cancel();completionFeedback.stop();answerAudio.stop();}});
  deck=source.map(c=>({...c,meaning:notes.get(c.id).meaning,context:library.contexts.get(c.id)}));byId=new Map(deck.map(c=>[c.id,c]));let raw;
  try{raw=JSON.parse(localStorage.getItem(KEY));}catch{warning.hidden=false;warning.textContent='Saved progress is unavailable. This session can still be used.';}
  data=raw?restoreProgress(raw,deck):createCourseProgress(deck);setCourseExampleSeed(data.exampleSeed);if(!raw)save();render();

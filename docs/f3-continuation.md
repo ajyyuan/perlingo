@@ -1,6 +1,6 @@
 # F3 · Open the next lesson card
 
-Implemented locally for review; uncommitted and unpublished. F1 and F2 are committed. This replaces the earlier direct-next-activity F3 prototype.
+Approved and committed as `f832c9b5d1`; unpublished. F1 and F2 are committed. This replaces the earlier direct-next-activity F3 prototype.
 
 Completion screens offer Continue, which returns to the roadmap. After F2’s progress animation finishes, the existing highlighted next lesson’s detail card opens automatically. The learner still clicks Start lesson, Next batch, Start recognition test or the relevant resume action. Opening the card does not advance or save learning progress.
 

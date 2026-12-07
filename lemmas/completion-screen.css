@@ -17,18 +17,32 @@
 .completion-batches .is-complete{background:#dceee2;color:#297555}.completion-batches .recognition{margin-left:8px}.completion-batches .recognition.is-complete{background:#fbefcb;color:#96711e}
 .completion-screen .completion-actions{display:flex;align-items:center;flex-direction:column;gap:12px;margin:0 auto;width:min(100%,340px)}
 .completion-actions>.primary{width:100%;min-height:50px;border-radius:12px;transition:transform .18s ease,background-color .18s ease}.completion-actions>.primary:active{transform:scale(.98)}
-.completion-screen .completion-arrival .completion-mark{animation:reward-medal .65s cubic-bezier(.2,.8,.3,1) both}
-.completion-arrival .completion-mark path{stroke-dasharray:50;animation:reward-check .4s .25s ease both}
-.completion-arrival .completion-halo{animation:reward-halo .8s ease-out both}
-.completion-arrival .completion-spark{animation:reward-spark .9s calc(.12s + var(--i)*.018s) ease-out both}
-.completion-screen .completion-arrival h1,.completion-arrival .completion-eyebrow,.completion-arrival .completion-copy,.completion-arrival .completion-stats,.completion-arrival .completion-batches{animation:reward-rise .45s ease-out both}
-.completion-arrival .completion-copy{animation-delay:.12s}.completion-arrival .completion-stats{animation-delay:.2s}.completion-arrival .completion-batches{animation-delay:.28s}
-.completion-arrival .just-completed{animation:reward-batch .5s .4s ease both}
-@keyframes reward-medal{0%{opacity:0;transform:translateY(14px) rotate(-18deg) scale(.65)}65%{opacity:1;transform:translateY(-4px) rotate(-4deg) scale(1.06)}100%{transform:rotate(-7deg)}}
-@keyframes reward-check{from{stroke-dashoffset:50}to{stroke-dashoffset:0}}
-@keyframes reward-halo{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
-@keyframes reward-spark{0%{opacity:0;transform:rotate(var(--angle)) translateY(-30px) scale(.4)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-95px) rotate(90deg) scale(.6)}}
-@keyframes reward-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes reward-batch{50%{transform:translateY(-4px) scale(1.12)}}
-@media(max-width:600px){.completion-screen .concept-body{padding-top:0}.completion-hero{height:132px;margin-bottom:14px}.completion-stats>div{padding:0 10px}}
+
+/* Reward motion is choreographed in completion-motion.js with the audio score. */
+.completion-hero{width:240px;height:188px;margin-bottom:20px}
+.completion-screen .completion-mark{width:116px;height:116px;border-radius:36px;transform:none;background:linear-gradient(150deg,#5bae88,#238464 70%);box-shadow:0 9px 0 #1e604a,inset 0 2px 0 #ffffff65;overflow:hidden;border:3px solid #ffffff55}
+.completion-mark svg{width:64px;height:64px;transform:none;position:relative;z-index:1}
+.completion-screen [data-reward="set"] .completion-mark,.completion-screen [data-reward="day"] .completion-mark{background:linear-gradient(145deg,#f8d67b,#dba631);box-shadow:0 9px 0 #b08224,inset 0 2px 0 #fff5c9;color:#fffdf1}
+.medal-sheen{position:absolute;inset:-30%;width:35%;background:linear-gradient(90deg,transparent,#ffffff80,transparent);transform:translateX(-180%) rotate(-25deg)}
+.medal-shadow{position:absolute;bottom:14px;width:108px;height:12px;border-radius:50%;background:#789584;opacity:.28;filter:blur(3px)}
+.completion-halo{width:160px;height:160px;background:#d8e9de;opacity:0}
+.completion-stats{gap:12px;max-width:390px}
+.completion-stats>div{border:1px solid #dce5dc;border-bottom-width:3px;border-radius:16px;padding:15px 12px;background:#fffefa}
+.completion-stats>div+div{border-left:1px solid #dce5dc}
+.completion-stats strong{font-variant-numeric:tabular-nums;line-height:34px;height:34px}
+.completion-stats strong .reward-number-window{display:block;height:34px;overflow:hidden;margin:0;font:inherit;color:inherit}
+.completion-stats strong .reward-number-reel{display:block;margin:0;font:inherit;color:inherit}
+.completion-stats strong .reward-number-reel>span{display:block;height:34px;line-height:34px;margin:0;font:inherit;color:inherit}
+.completion-batches span{border-bottom:3px solid #dce5dc;height:35px}
+.completion-batches .is-complete{border-bottom-color:#bad8c5}
+.completion-batches .recognition.is-complete{border-bottom-color:#e9d18e}
+@media(max-width:600px){.completion-screen .concept-body{padding-top:0}.completion-hero{height:160px;margin-bottom:14px}.completion-screen .completion-mark{width:104px;height:104px}.completion-stats>div{padding:12px 8px}}
 @media(prefers-reduced-motion:reduce){.completion-screen *, .completion-screen *:before{animation:none!important;transition:none!important}.completion-spark{display:none}}
+
+.day-laurels,.day-crown,.day-glint{display:none}
+[data-reward="day"] .day-laurels{display:block;position:absolute;inset:0;width:240px;height:188px;overflow:visible;fill:#cfab4c}
+.day-laurel{transform-box:fill-box;transform-origin:center bottom}
+.laurel-stem{fill:none;stroke:#cfab4c;stroke-width:2.5;stroke-linecap:round}
+[data-reward="day"] .day-crown{display:block;position:absolute;top:0;left:calc(50% - 14px);width:28px;font-size:30px;line-height:30px;color:#d5a839}
+[data-reward="day"] .day-glint{display:block;position:absolute;left:calc(50% - 6px);top:calc(50% - 10px);font-size:18px;color:#d5a839;opacity:0;pointer-events:none;font-style:normal}
+@media(max-width:600px){[data-reward="day"] .day-laurels{height:160px}}

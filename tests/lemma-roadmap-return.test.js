@@ -19,7 +19,7 @@ for(const mode of ['finish','cancel','interact'])test(`automatic card callback: 
 });
 test('fresh return opens the existing highlighted card after animation; ordinary home stays closed',()=>{
  const data=fixture();data.flows[0].phase='done';let finish,played=0;const inspected=[];
- const context={data,pendingPathChange:{day:0,nextKey:'set-1'},roadmapSelection:null,view:'home',unmount(){},innerHeight:800,document:{querySelector:()=>null},app:{innerHTML:'',querySelector:()=>({getBoundingClientRect:()=>({top:100,bottom:180})})},renderRoadmap:()=>'<map>',animatePathProgress(_host,_change,options){played++;finish=options.onComplete;return ()=>{};},inspectLesson:key=>inspected.push(key)};
+ const context={completionFeedback:{play(){}},data,pendingPathChange:{day:0,nextKey:'set-1'},roadmapSelection:null,view:'home',unmount(){},innerHeight:800,document:{querySelector:()=>null},app:{innerHTML:'',querySelector:()=>({getBoundingClientRect:()=>({top:100,bottom:180})})},renderRoadmap:()=>'<map>',animatePathProgress(_host,_change,options){played++;finish=options.onComplete;return ()=>{};},inspectLesson:key=>inspected.push(key)};
  runInNewContext(source.slice(source.indexOf('function home(){'),source.indexOf('\nfunction closeLessonDetails')),context);
  runInNewContext('home()',context);assert.equal(played,1);assert.equal(inspected.length,0);finish();assert.deepEqual(inspected,['set-1']);
  runInNewContext('home()',context);assert.equal(played,1);assert.equal(context.pendingPathChange,null);

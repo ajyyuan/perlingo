@@ -77,3 +77,5 @@ body[data-view="home"] .shell{max-width:1120px}
 .trail-label .node-batches span{height:4px;flex:1;margin:0;border-radius:3px;background:#e3e9df}
 .trail-label .node-batches .filled{background:#48a984}
 .trail-line .path-progress-trace{stroke:#7eb79b;stroke-width:5;stroke-dasharray:1;stroke-dashoffset:0;opacity:0;pointer-events:none}
+
+.path-reward-token{position:absolute;left:50%;top:15px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#f4cf73;color:#77551d;font-size:24px;font-weight:750;box-shadow:0 4px 0 #c49a3c;z-index:4;pointer-events:none;opacity:0}

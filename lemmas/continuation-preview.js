@@ -1,3 +1,4 @@
+import {createCompletionFeedback} from './completion-feedback.js';
 import {completionSummary,renderCompletion} from './completion-screen.js';
 import {renderRoadmap} from './roadmap.js';
 import {pathSnapshot,pathChange,animatePathProgress} from './path-progress.js';
@@ -6,9 +7,14 @@ import {createFlow,transition} from './workflow.js';
 import {restoreProgress} from './progress.js';
 import {examIds} from './exam-state.js';
 const deck=await fetch('./data/deck.json').then(r=>r.json()),host=document.querySelector('#app');
+const sound=createCompletionFeedback({enabled:()=>document.querySelector('#sound')?.checked===true});
+document.querySelector('#sound')?.addEventListener('change',()=>sound.stop());
+window.addEventListener('pagehide',()=>sound.stop());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.stop();});
 let data,change,cleanup=()=>{},selected='batch';
 const ids=set=>deck.slice(set*50,set*50+50).map(c=>c.id);
-function show(){
+function show(celebrate=false){
+ sound.stop();
  cleanup();document.body.dataset.view='study';data=restoreProgress(null,deck);
  const done=(kind,list)=>({...createTest(kind,list),done:true,index:list.length,firstCorrect:list.length-1});
  if(selected==='day'){
@@ -20,6 +26,7 @@ function show(){
  else{data.flows[0].phase=selected==='batch'?'complete':'done';data.flows[0].test=done(selected==='batch'?'typed':'choice',data.flows[0].test.ids);}
  change=pathChange(before,data);
  host.innerHTML=renderCompletion(completionSummary(data),'<button class="primary" data-return>Continue →</button>');
+ if(celebrate)sound.celebrate(host,selected,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});
  document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===selected)));
 }
 function openCard(key){
@@ -30,17 +37,18 @@ function openCard(key){
  const target=node.getBoundingClientRect(),bounds=trail.getBoundingClientRect(),height=anchor.getBoundingClientRect().height,width=anchor.getBoundingClientRect().width;
  const below=target.bottom+18,above=target.top-height-18,top=below+height<=innerHeight-16?below:above>=16?above:Math.max(16,innerHeight-height-16);
  anchor.style.top=`${top-bounds.top}px`;anchor.style.left=`${Math.max(width/2+16,Math.min(innerWidth-width/2-16,target.left+target.width/2))-bounds.left}px`;
+ sound.play('select');
  anchor.querySelector('button.journey-continue').focus({preventScroll:true});
 }
-function path(animate){cleanup();document.body.dataset.view='home';host.innerHTML=renderRoadmap(data);if(animate)cleanup=animatePathProgress(host,change,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches,onComplete:()=>{if(change.nextKey)openCard(change.nextKey);}});}
+function path(animate){sound.stop();cleanup();if(animate)sound.play('progress',{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});document.body.dataset.view='home';host.innerHTML=renderRoadmap(data);if(animate)cleanup=animatePathProgress(host,change,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches,onComplete:()=>{if(change.nextKey)openCard(change.nextKey);}});}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.case){selected=b.dataset.case;show();return;}
+ if(b.dataset.case){selected=b.dataset.case;show(true);return;}
  if(b.hasAttribute('data-return')){path(true);return;}
  if(b.hasAttribute('data-ordinary')){path(false);return;}
  if(b.dataset.node){openCard(b.dataset.node);return;}
  if(b.hasAttribute('data-close-lesson')){path(false);return;}
  if(b.dataset.resumeSet!==undefined){const set=Number(b.dataset.resumeSet),f=data.flows[set];data.flows[set]=transition(f,f.phase==='complete'?'forward':'start-test',ids(set));}
- if(b.dataset.set!==undefined||b.dataset.resumeSet!==undefined||b.dataset.exam){cleanup();host.innerHTML='<section class="concept stage"><div class="concept-body"><p>Sample lesson opened after your click. No course progress saved.</p><button class="primary" data-case="'+selected+'">Replay sample</button></div></section>';}
+ if(b.dataset.set!==undefined||b.dataset.resumeSet!==undefined||b.dataset.exam){cleanup();sound.stop();host.innerHTML='<section class="concept stage"><div class="concept-body"><p>Sample lesson opened after your click. No course progress saved.</p><button class="primary" data-case="'+selected+'">Replay sample</button></div></section>';}
 });
 show();
