@@ -24,7 +24,7 @@ export function animatePathProgress(host,change,{scroll=true,onComplete=()=>{},r
  const animations=[],temporary=[];
  let cancelled=false,interrupted=false;
  const interrupt=()=>{interrupted=true;};
- const events=['pointerdown','keydown','wheel'];
+ const events=['pointerdown','keydown','wheel','visibilitychange'];
  if(onComplete)events.forEach(type=>host.ownerDocument?.addEventListener(type,interrupt,{once:true,passive:true}));
  const stopListening=()=>events.forEach(type=>host.ownerDocument?.removeEventListener(type,interrupt));
  const finished=()=>{stopListening();if(!cancelled&&!interrupted)onComplete();};

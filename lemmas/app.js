@@ -60,7 +60,7 @@ function home(){
  app.innerHTML=renderRoadmap(data,{selectedNode:roadmapSelection});
  if(change)completionFeedback.play('progress');
  if(change)unmount=animatePathProgress(app,change,{onComplete:()=>{
-  if(!change.nextKey||view!=='home'||roadmapSelection||document.querySelector('dialog[open]'))return;
+  if(document.hidden||!change.nextKey||view!=='home'||roadmapSelection||document.querySelector('dialog[open]'))return;
   const node=app.querySelector(`[data-node="${change.nextKey}"]`),rect=node?.getBoundingClientRect();
   if(rect&&(rect.top<16||rect.bottom>innerHeight-16))node.scrollIntoView({block:'nearest',behavior:'instant'});
   inspectLesson(change.nextKey);
@@ -122,7 +122,7 @@ function testView(){
  const form=app.querySelector('#answer-form');form?.querySelector('#answer').addEventListener('input',e=>{dictation.cancel();t.draft=e.target.value;save();});form?.addEventListener('submit',e=>{e.preventDefault();const input=form.querySelector('#answer');if(input.value.trim())submit(input.value);else input.focus();});
 }
 
-const completionFeedback=createCompletionFeedback({enabled:()=>data.answerSound!==false});
+const completionFeedback=createCompletionFeedback({enabled:()=>data.answerSound!==false&&!document.hidden});
 function syncSoundControls(){document.querySelectorAll('[data-action="answer-sound"],#reward-sound').forEach(b=>{b.textContent=`Sound ${data.answerSound!==false?'on':'off'}`;b.setAttribute('aria-pressed',String(data.answerSound!==false));});}
 function toggleSound(){if(!data)return;data.answerSound=data.answerSound===false;save();completionFeedback.stop();if(!data.answerSound)answerAudio.stop();syncSoundControls();}
 document.querySelector('#reward-sound').onclick=toggleSound;

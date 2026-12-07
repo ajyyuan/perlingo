@@ -1,6 +1,6 @@
 # F4 + F6 · Coordinated reward choreography
 
-Local prototype for review; uncommitted and unpublished. The user rejected F4’s simple chimes and requested sound and animation be designed together. This replaces that pass and combines F4 with F6. F3 remains committed as `f832c9b5d1`.
+Approved and committed as `88209db904`; unpublished. [F5 verification and follow-up fixes](f5-verification.md) are complete and approved. The user rejected F4’s simple chimes and requested sound and animation be designed together. This replaces that pass and combines F4 with F6. F3 remains committed as `f832c9b5d1`.
 
 ## Sequence
 
@@ -18,6 +18,6 @@ The reference is [Ambrose Yu’s Duolingo sonic-identity case study](https://amb
 
 Open http://localhost:5173/lemmas/sound-preview.html. Enable Sound, choose Set (or Batch/Day challenge), watch the full reward, then Continue to follow the path handoff. Repeat with Sound off and Reduced motion. Try Continue before the reward finishes and Ordinary path visit during the path animation: no delayed reopening or stale sound should occur. Sample progress never reads/writes your course. Initial preview loading is silent. The older completion-only preview also uses the new motion, silently.
 
-All 500 tests pass, including shared audio/visual beats, final-score restoration on cancellation, reduced-motion behavior, sound muting and delayed-unlock cancellation. Browser checks verified desktop and 390px completion/path/card layouts, rapid interruption, reduced motion and no console errors. User listening and visual review remain pending; this is not claimed to match Duolingo’s production polish.
+All 500 tests pass, including shared audio/visual beats, final-score restoration on cancellation, reduced-motion behavior, sound muting and delayed-unlock cancellation. Browser checks verified desktop and 390px completion/path/card layouts, rapid interruption, reduced motion and no console errors. User listening and visual review approved the final melody family. This is not claimed to match Duolingo’s production polish.
 
 Day refinement verification: 11 focused sound/motion/summary tests pass, including an ascending melody and tonic-resolution regression. The earlier 500-test full-suite result predates this focused refinement.

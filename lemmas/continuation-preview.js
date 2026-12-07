@@ -7,7 +7,7 @@ import {createFlow,transition} from './workflow.js';
 import {restoreProgress} from './progress.js';
 import {examIds} from './exam-state.js';
 const deck=await fetch('./data/deck.json').then(r=>r.json()),host=document.querySelector('#app');
-const sound=createCompletionFeedback({enabled:()=>document.querySelector('#sound')?.checked===true});
+const sound=createCompletionFeedback({enabled:()=>document.querySelector('#sound')?.checked===true&&!document.hidden});
 document.querySelector('#sound')?.addEventListener('change',()=>sound.stop());
 window.addEventListener('pagehide',()=>sound.stop());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.stop();});
@@ -20,13 +20,13 @@ function show(celebrate=false){
  if(selected==='day'){
   for(let s=0;s<3;s++){data.flows[s]={...createFlow(),phase:'done',batch:4,test:done('choice',ids(s))};data.practiced[s]=50;}
   data.activeExam='day-0';data.exams['day-0']={day:0,type:'day',test:createTest('typed',examIds(deck,0))};
- }else data.flows[0]={...createFlow(),phase:selected==='batch'?'choice':'test',batch:selected==='batch'?1:4,test:createTest(selected==='batch'?'typed':'choice',selected==='batch'?ids(0).slice(10,20):ids(0))};
+ }else data.flows[0]={...createFlow(),phase:selected==='set'?'test':'choice',batch:selected==='batch'?1:4,test:createTest(selected==='set'?'choice':'typed',selected==='batch'?ids(0).slice(10,20):selected==='ready'?ids(0).slice(40,50):ids(0))};
  const before=pathSnapshot(data);
  if(selected==='day')data.exams['day-0'].test=done('typed',examIds(deck,0));
- else{data.flows[0].phase=selected==='batch'?'complete':'done';data.flows[0].test=done(selected==='batch'?'typed':'choice',data.flows[0].test.ids);}
+ else{data.flows[0].phase=selected==='batch'?'complete':selected==='ready'?'set-ready':'done';data.flows[0].test=done(selected==='set'?'choice':'typed',data.flows[0].test.ids);}
  change=pathChange(before,data);
  host.innerHTML=renderCompletion(completionSummary(data),'<button class="primary" data-return>Continue →</button>');
- if(celebrate)sound.celebrate(host,selected,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});
+ if(celebrate)sound.celebrate(host,selected==='ready'?'batch':selected,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});
  document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===selected)));
 }
 function openCard(key){
@@ -40,10 +40,11 @@ function openCard(key){
  sound.play('select');
  anchor.querySelector('button.journey-continue').focus({preventScroll:true});
 }
-function path(animate){sound.stop();cleanup();if(animate)sound.play('progress',{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});document.body.dataset.view='home';host.innerHTML=renderRoadmap(data);if(animate)cleanup=animatePathProgress(host,change,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches,onComplete:()=>{if(change.nextKey)openCard(change.nextKey);}});}
+function path(animate){sound.stop();cleanup();if(animate&&change)sound.play('progress',{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});document.body.dataset.view='home';host.innerHTML=renderRoadmap(data);if(animate&&change)cleanup=animatePathProgress(host,change,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches,onComplete:()=>{if(!document.hidden&&change.nextKey)openCard(change.nextKey);}});}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.case){selected=b.dataset.case;show(true);return;}
+ if(b.hasAttribute('data-restored')){if(!completionSummary(data))return;sound.stop();cleanup();data=restoreProgress(JSON.parse(JSON.stringify(data)),deck);document.body.dataset.view='study';host.innerHTML=renderCompletion(completionSummary(data),'<button class="primary" data-return>Continue →</button>');change=null;return;}
  if(b.hasAttribute('data-return')){path(true);return;}
  if(b.hasAttribute('data-ordinary')){path(false);return;}
  if(b.dataset.node){openCard(b.dataset.node);return;}

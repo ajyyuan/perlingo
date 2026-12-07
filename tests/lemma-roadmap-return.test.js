@@ -7,13 +7,13 @@ import {roadmapModel,lessonDetails} from '../lemmas/roadmap.js';
 import {transition,createFlow} from '../lemmas/workflow.js';
 const source=readFileSync(new URL('../lemmas/app.js',import.meta.url),'utf8');
 const fixture=()=>({day:0,set:0,activeExam:null,flows:{0:{phase:'choice',batch:1}},exams:{}});
-for(const mode of ['finish','cancel','interact'])test(`automatic card callback: ${mode}`,async()=>{
+for(const mode of ['finish','cancel','interact','hidden'])test(`automatic card callback: ${mode}`,async()=>{
  const d=fixture(),before=pathSnapshot(d);d.flows[0].phase='complete';const events=new Map();let opened=0;
  const original=globalThis.document;globalThis.document={createElement:()=>({setAttribute(){},remove(){}})};
  try{
   const ownerDocument={addEventListener:(type,fn)=>events.set(type,fn),removeEventListener:type=>events.delete(type)};
   const cleanup=animatePathProgress({ownerDocument,querySelector:()=>({scrollIntoView(){}}),append(){}},pathChange(before,d),{reducedMotion:true,onComplete:()=>opened++});
-  if(mode==='cancel')cleanup();if(mode==='interact')events.get('wheel')();
+  if(mode==='cancel')cleanup();if(mode==='interact')events.get('wheel')();if(mode==='hidden')events.get('visibilitychange')();
   await Promise.resolve();assert.equal(opened,mode==='finish'?1:0);assert.equal(events.size,0);cleanup();
  }finally{globalThis.document=original;}
 });

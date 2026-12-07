@@ -13,3 +13,9 @@ test('exam completion keeps partial first attempts honest and has no invented se
  const s=completionSummary(d);assert.equal(s.count,150);assert.equal(s.label,'Day 12');assert.equal(s.progress,null);assert.match(s.score,/partial pass/);assert.match(s.note,/misses repaired/);
  const html=renderCompletion(s,'<button>Continue</button>');assert.match(html,/first try · partial pass/);assert.doesNotMatch(html,/completion-arrival/);assert.match(html,/150/);
 });
+
+test('reopened results retain the final medal style without triggering a celebration',()=>{
+ const d=fixture();for(const [phase,reward] of [['complete','batch'],['set-ready','batch'],['done','set']]){d.flows[0].phase=phase;assert.match(renderCompletion(completionSummary(d),''),new RegExp(`data-reward="${reward}"`));}
+ d.activeExam='day-0';d.exams['day-0']={day:0,type:'day',test:d.flows[0].test};
+ const html=renderCompletion(completionSummary(d),'');assert.match(html,/data-reward="day"/);assert.doesNotMatch(html,/completion-arrival/);
+});
