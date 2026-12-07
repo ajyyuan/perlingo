@@ -1,13 +1,14 @@
-# Next UI tasks — December 6, 2026
+# F series — rewarding lesson experience
 
-The interactive path, stable floating lesson cards, smoother controls and cleaned-up highlights are approved. Full-pass and recognition mechanics remain in place. No publication is requested.
+F1 is approved for local commit; F2–F5 remain planned. The interactive roadmap and highlight cleanup are committed. Full-pass and recognition mechanics remain in place.
 
-Next agreed task: make finishing a lesson rewarding. These steps are planned, not implemented:
+- **F1 · Completion celebration — approved.** Animated completion screen with actual lesson results, honest first-try scores and batch/recognition status. [Behavior and preview](f1-completion.md).
+- **F2 · Path progress animation.** Animate the completed node and progress update, making the next lesson clear without shifting the roadmap.
+- **F3 · Seamless continuation.** A direct next-lesson action and a return-to-path option, preserving saved progress.
+- **F4 · Sound design.** A cohesive set of satisfying completion, progress and subtle interaction sounds, synchronized with motion. Respect the existing sound preference, keep pronunciation clear, and preserve quiet answer feedback and the French Thomas voice preference. Exact sounds remain to be designed and auditioned.
+- **F5 · Polish and verification.** Check the entire finish-to-next flow on desktop/mobile, motion and sound timing, mute behavior, reduced motion and saved-progress restoration; user review before committing implementation.
 
-1. Add a completion screen celebrating actual completion with expressive, smooth animation and an honest progress summary.
-2. Animate the completed node and updated path progress, keeping the roadmap stable.
-3. Provide a clear next-lesson action that opens the appropriate next activity, plus a return-to-path option.
-4. Verify the complete finish-to-next flow on desktop/mobile, including reduced motion and saved-progress restoration; then user review before commit.
+- **F6 · Celebration choreography.** Revisit F1 with a much more expressive, satisfying sequence: richer motion, stronger anticipation and payoff, and coordinated sound. The current F1 is an accepted baseline, not the final animation target.
 
 Later ideas, not yet specified: timed sessions/commitments and further gamification. SRS, additional forms/context work and post-program retention remain paused. Smooth, satisfying motion and clean, functional UI are ongoing requirements.
 

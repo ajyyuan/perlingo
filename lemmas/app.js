@@ -1,3 +1,4 @@
+import {completionSummary,renderCompletion} from './completion-screen.js';
 import {renderRoadmap,roadmapModel,currentLesson} from './roadmap.js';
 import {createRetryForms,submitAnswer,retryMessage} from './answer-attempt.js';
 import {typedAnswers,typedPrompt,typedFeedbackAnswer,typedAnswerNote,typedInstruction} from './recall-policy.js';
@@ -112,14 +113,15 @@ function testView(){
 
 const completionFeedback=createCompletionFeedback({enabled:()=>data.answerSound!==false});
 function testDone(){
- if(data.activeExam){const ex=data.exams[data.activeExam],t=ex.test;stage(`${ex.type==='review'?'Review':'Day test'} complete.`,`${firstPassScore(t)}. ${t.rules===3?'All answers recalled; any misses repaired.':'A fully correct pass completed.'}`,button('home','Back to your day →')+`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`,`Day ${ex.day+1}`);return;}
- const f=flow(),t=f.test,score=`${firstPassScore(t)}. ${t.rules===3?'All answers recalled; any misses repaired.':'A fully correct pass completed.'}`;
- if(f.phase==='complete')stage('Ten checked.',score,button('forward','Learn the next 10 →')+button('home','Take a break','plain'),`Set ${data.set+1} · Batch ${f.batch+1} / 5`);
- else if(f.phase==='set-ready')stage('Now, recognize all fifty.',`${score} You’ve checked all five batches. Next: choose the English meaning for each of the 50 Spanish headwords.`,button('start-test','Start set test →')+button('home','Later','plain'),`Set ${data.set+1}`);
- else if(f.phase==='done'){
- const day=Math.floor(data.set/SETS_PER_DAY),last=data.set%SETS_PER_DAY===SETS_PER_DAY-1;
- stage('Set complete.',score,last?`<button class="primary" data-exam="day-${day}">Day ${day+1} challenge →</button>`+button('next-day','Go to the next day','plain'):button('next','Next set →')+button('home','Take a break','plain'),`Set ${data.set+1} · 50 words`);
+ let actions;
+ if(data.activeExam)actions=button('home','Back to your day →')+`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`;
+ else{
+  const f=flow(),day=Math.floor(data.set/SETS_PER_DAY),last=data.set%SETS_PER_DAY===SETS_PER_DAY-1;
+  if(f.phase==='complete')actions=button('forward','Learn the next 10 →')+button('home','Take a break','plain');
+  else if(f.phase==='set-ready')actions=button('start-test','Start recognition test →')+button('home','Later','plain');
+  else if(f.phase==='done')actions=last?`<button class="primary" data-exam="day-${day}">Day ${day+1} challenge →</button>`+button('next-day','Go to the next day','plain'):button('next','Next set →')+button('home','Take a break','plain');
  }
+ app.innerHTML=renderCompletion(completionSummary(data),actions||'');
 }
 function study(){
  if(data.activeExam){testView();return;}

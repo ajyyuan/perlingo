@@ -1,3 +1,7 @@
+F1 completion celebration is approved for local commit: animated checkmark/medal, brief burst, actual scores and batch progress. [Preview and checks](docs/f1-completion.md). F2–F6 remain planned; not published.
+
+Task list: [F series — rewarding lesson experience](docs/roadmap.md): completion celebrations, animated path progress, seamless continuation, sound design, and polish/verification. F1 is local; the remaining tasks are planned.
+
 Local highlight refinement: current/selected path nodes use their existing color, callout and inset border instead of detached green rings. Keyboard focus remains visible. Approved for local commit; the preceding roadmap is committed as `c280e2742e`.
 
 December 6 local path interactions: tap nodes for floating lesson details, five-batch progress and resume controls without shifting the path; Jump to current lesson returns to saved activity across days. [Behavior and preview](docs/visual-roadmap.md). Approved for a local commit on December 6; not published.

@@ -14,6 +14,6 @@ export function createCompletionFeedback({enabled,AudioContext=window.AudioConte
   }).catch(()=>{});
  }
  return {
-  celebrate(host){const body=host.querySelector('.concept-body');if(!body)return;const mark=document.createElement('div');mark.className='completion-mark';mark.setAttribute('aria-hidden','true');mark.textContent='✓';body.prepend(mark);body.classList.add('completion-arrival');chime();}
+  celebrate(host){const body=host.querySelector('.concept-body');if(!body)return;if(!body.querySelector('.completion-mark')){const mark=document.createElement('div');mark.className='completion-mark';mark.setAttribute('aria-hidden','true');mark.textContent='✓';body.prepend(mark);}body.classList.add('completion-arrival');chime();}
  };
 }

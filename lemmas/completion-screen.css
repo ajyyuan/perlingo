@@ -1,0 +1,34 @@
+.completion-screen{width:min(100%,560px);margin:0 auto;text-align:center}
+.completion-screen .concept-body{padding:12px 0 24px;position:relative}
+.completion-hero{width:180px;height:150px;position:relative;display:grid;place-items:center;margin:0 auto 18px}
+.completion-screen .completion-mark{display:grid;place-items:center;width:92px;height:92px;margin:0;border-radius:28px;background:#2c8665;color:white;box-shadow:0 7px 0 #1e604a;transform:rotate(-7deg);animation:none;position:relative;z-index:1}
+.completion-mark svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;transform:rotate(7deg)}
+.completion-halo{position:absolute;width:138px;height:138px;border-radius:50%;background:#e8f1e8}
+.completion-spark{position:absolute;left:calc(50% - 3px);top:calc(50% - 4px);height:8px;width:6px;border-radius:2px;background:#e9bc59;opacity:0;pointer-events:none}
+.completion-spark:nth-of-type(3n){background:#55a887}.completion-spark:nth-of-type(3n + 1){background:#a9c5b7}
+.completion-eyebrow{font-size:12px;letter-spacing:.6px;color:#6d7e70;margin:0 0 12px}
+.completion-screen h1{font-size:clamp(30px,6vw,42px);line-height:1.15;letter-spacing:-1.2px;margin:0;color:#254a38}
+.completion-copy{font-size:14px;line-height:1.6;color:#728076;margin:14px auto 26px;max-width:340px}
+.completion-stats{display:flex;justify-content:center;gap:0;margin:0 auto 24px;max-width:360px}
+.completion-stats>div{flex:1;padding:0 16px}.completion-stats>div+div{border-left:1px solid #dce5dc}
+.completion-stats strong{display:block;font-size:26px;font-weight:650;color:#316c52;letter-spacing:-.5px}.completion-stats span{display:block;font-size:12px;color:#728076;margin-top:5px}
+.completion-batches{display:flex;justify-content:center;gap:8px;margin:0 auto 28px}
+.completion-batches span{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#f0f3ed;color:#879284;font-size:12px}
+.completion-batches .is-complete{background:#dceee2;color:#297555}.completion-batches .recognition{margin-left:8px}.completion-batches .recognition.is-complete{background:#fbefcb;color:#96711e}
+.completion-screen .completion-actions{display:flex;align-items:center;flex-direction:column;gap:12px;margin:0 auto;width:min(100%,340px)}
+.completion-actions>.primary{width:100%;min-height:50px;border-radius:12px;transition:transform .18s ease,background-color .18s ease}.completion-actions>.primary:active{transform:scale(.98)}
+.completion-screen .completion-arrival .completion-mark{animation:reward-medal .65s cubic-bezier(.2,.8,.3,1) both}
+.completion-arrival .completion-mark path{stroke-dasharray:50;animation:reward-check .4s .25s ease both}
+.completion-arrival .completion-halo{animation:reward-halo .8s ease-out both}
+.completion-arrival .completion-spark{animation:reward-spark .9s calc(.12s + var(--i)*.018s) ease-out both}
+.completion-screen .completion-arrival h1,.completion-arrival .completion-eyebrow,.completion-arrival .completion-copy,.completion-arrival .completion-stats,.completion-arrival .completion-batches{animation:reward-rise .45s ease-out both}
+.completion-arrival .completion-copy{animation-delay:.12s}.completion-arrival .completion-stats{animation-delay:.2s}.completion-arrival .completion-batches{animation-delay:.28s}
+.completion-arrival .just-completed{animation:reward-batch .5s .4s ease both}
+@keyframes reward-medal{0%{opacity:0;transform:translateY(14px) rotate(-18deg) scale(.65)}65%{opacity:1;transform:translateY(-4px) rotate(-4deg) scale(1.06)}100%{transform:rotate(-7deg)}}
+@keyframes reward-check{from{stroke-dashoffset:50}to{stroke-dashoffset:0}}
+@keyframes reward-halo{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes reward-spark{0%{opacity:0;transform:rotate(var(--angle)) translateY(-30px) scale(.4)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-95px) rotate(90deg) scale(.6)}}
+@keyframes reward-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes reward-batch{50%{transform:translateY(-4px) scale(1.12)}}
+@media(max-width:600px){.completion-screen .concept-body{padding-top:0}.completion-hero{height:132px;margin-bottom:14px}.completion-stats>div{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.completion-screen *, .completion-screen *:before{animation:none!important;transition:none!important}.completion-spark{display:none}}
