@@ -17,14 +17,20 @@ export function pathChange(before,data){
   announcement:newlyDone?`${m.nodes.find(n=>n.key===key).title} complete.${active.done?'':` Next: ${active.title}.`}`:`${node.batches} of 5 batches complete. ${node.batches===5?'Recognition test next.':'Continue with the next batch.'}`};
 }
 
-export function animatePathProgress(host,change,{scroll=true,reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
+export function animatePathProgress(host,change,{scroll=true,onComplete=()=>{},reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
  const node=host.querySelector(`[data-node="${change.key}"]`);
  if(!node)return ()=>{};
  const animations=[],temporary=[];
+ let cancelled=false,interrupted=false;
+ const interrupt=()=>{interrupted=true;};
+ const events=['pointerdown','keydown','wheel'];
+ if(onComplete)events.forEach(type=>host.ownerDocument?.addEventListener(type,interrupt,{once:true,passive:true}));
+ const stopListening=()=>events.forEach(type=>host.ownerDocument?.removeEventListener(type,interrupt));
+ const finished=()=>{stopListening();if(!cancelled&&!interrupted)onComplete();};
  const animate=(el,frames,options={})=>{if(el&&!reducedMotion)animations.push(el.animate(frames,{duration:550,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards',...options}));};
  const status=document.createElement('span');status.className='sr-only';status.setAttribute('role','status');status.textContent=change.announcement;host.append(status);temporary.push(status);
  if(scroll)node.scrollIntoView({block:'center',behavior:'instant'});
- if(reducedMotion)return ()=>temporary.forEach(el=>el.remove());
+ if(reducedMotion){Promise.resolve().then(finished);return ()=>{cancelled=true;stopListening();temporary.forEach(el=>el.remove());};}
  const stop=node.closest('.trail-stop');
  if(change.kind==='node'){
   animate(node.querySelector('.node-face'),[{transform:'scale(.86)'},{transform:'scale(1.12)',offset:.55},{transform:'scale(1)'}],{duration:650});
@@ -64,8 +70,8 @@ export function animatePathProgress(host,change,{scroll=true,reducedMotion=match
   }
   animate(nextStop.querySelector('.trail-callout'),[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{delay:next===node?500:1050,duration:450});
  }
- const cleanup=()=>{animations.forEach(a=>a.cancel());temporary.forEach(el=>el.remove());};
+ const cleanup=()=>{cancelled=true;stopListening();animations.forEach(a=>a.cancel());temporary.forEach(el=>el.remove());};
  // No timer, state write, navigation or mandatory wait: interactions can cancel at once.
- Promise.allSettled(animations.map(a=>a.finished)).then(()=>temporary.filter(el=>el!==status).forEach(el=>el.remove()));
+ Promise.allSettled(animations.map(a=>a.finished)).then(()=>{temporary.filter(el=>el!==status).forEach(el=>el.remove());finished();});
  return cleanup;
 }

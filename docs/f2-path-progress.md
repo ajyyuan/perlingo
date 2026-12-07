@@ -1,12 +1,12 @@
 # F2 · Path progress animation
 
-Implemented locally December 6, 2026; approved for local commit. F1 was committed as `699d1dff32`. F2 is approved for local commit; not published.
+Implemented locally December 6, 2026; committed as `0e078a7542`. F1 was committed as `699d1dff32`. F2 is committed; not published.
 
 When a fresh test completion adds a batch or completes a path node, the app keeps a temporary before/after presentation snapshot. Returning to the same day's roadmap plays it once. A batch fills its small marker without counting the set as complete. Recognition completion draws the node check, settles the face and spark, updates day/course progress, and traces forward toward the current next step. A newly completed day also animates its day-selector mark. Optional context remains optional; the existing next-step selection rules are unchanged.
 
 Five compact markers beneath each set show actual completed batches. Recognition is still required for the node's completed checkmark. Nodes and path coordinates stay fixed. On the first return, the completed node is brought into view; the animation itself does not scroll or move the layout. Buttons remain usable throughout and any rerender cancels the current animation. Reduced motion shows the final state immediately with an accessible result announcement.
 
-The snapshot is not persisted or synced. It is consumed on returning home (discarded if another day is shown), and cleared when account progress is applied. Reloading or reopening old results does not replay it. Multiple completions before returning show the latest completion only. This update changes no grading, saved completion values, sound, unlock rules or continuation actions. F3 and F4 remain planned. F6 tracks the user's request to revisit F1 with much richer completion choreography.
+The snapshot is not persisted or synced. It is consumed on returning home (discarded if another day is shown), and cleared when account progress is applied. Reloading or reopening old results does not replay it. Multiple completions before returning show the latest completion only. This update changes no grading, saved completion values, sound, unlock rules or continuation actions. F3 now adds automatic opening of the highlighted lesson card after this animation, implemented locally for review. F4 remains planned. F6 tracks the user's request to revisit F1 with much richer completion choreography.
 
 ## Preview
 

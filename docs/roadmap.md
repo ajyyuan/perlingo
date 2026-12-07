@@ -1,10 +1,10 @@
 # F series — rewarding lesson experience
 
-F1 is committed as `699d1dff32`. F2 is approved for local commit; F3–F6 remain planned. The interactive roadmap and highlight cleanup are committed. Full-pass and recognition mechanics remain in place.
+F1 is committed as `699d1dff32`. F2 is committed as `0e078a7542`. F3 is implemented locally for review; F4–F6 remain planned. The interactive roadmap and highlight cleanup are committed. Full-pass and recognition mechanics remain in place.
 
 - **F1 · Completion celebration — committed baseline.** Animated completion screen with actual lesson results, honest first-try scores and batch/recognition status. [Behavior and preview](f1-completion.md).
-- **F2 · Path progress animation — approved.** One-time batch/node completion motion, progress updates and next-step cues without shifting the roadmap. [Behavior and preview](f2-path-progress.md).
-- **F3 · Seamless continuation.** A direct next-lesson action and a return-to-path option, preserving saved progress.
+- **F2 · Path progress animation — committed.** One-time batch/node completion motion, progress updates and next-step cues without shifting the roadmap. [Behavior and preview](f2-path-progress.md).
+- **F3 · Open the next lesson card — local review.** Continue returns to the roadmap; after its progress animation, the highlighted lesson card opens automatically. Starting/resuming still requires a click. [Behavior and preview](f3-continuation.md).
 - **F4 · Sound design.** A cohesive set of satisfying completion, progress and subtle interaction sounds, synchronized with motion. Respect the existing sound preference, keep pronunciation clear, and preserve quiet answer feedback and the French Thomas voice preference. Exact sounds remain to be designed and auditioned.
 - **F5 · Polish and verification.** Check the entire finish-to-next flow on desktop/mobile, motion and sound timing, mute behavior, reduced motion and saved-progress restoration; user review before committing implementation.
 

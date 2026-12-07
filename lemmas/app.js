@@ -58,7 +58,12 @@ let roadmapSelection=null,pendingPathChange=null;
 function home(){
  const change=pendingPathChange?.day===data.day?pendingPathChange:null;pendingPathChange=null;
  app.innerHTML=renderRoadmap(data,{selectedNode:roadmapSelection});
- if(change)unmount=animatePathProgress(app,change);
+ if(change)unmount=animatePathProgress(app,change,{onComplete:()=>{
+  if(!change.nextKey||view!=='home'||roadmapSelection||document.querySelector('dialog[open]'))return;
+  const node=app.querySelector(`[data-node="${change.nextKey}"]`),rect=node?.getBoundingClientRect();
+  if(rect&&(rect.top<16||rect.bottom>innerHeight-16))node.scrollIntoView({block:'nearest',behavior:'instant'});
+  inspectLesson(change.nextKey);
+ }});
 }
 function closeLessonDetails(restoreFocus=true){
  const key=roadmapSelection;roadmapSelection=null;
@@ -118,15 +123,7 @@ function testView(){
 
 const completionFeedback=createCompletionFeedback({enabled:()=>data.answerSound!==false});
 function testDone(){
- let actions;
- if(data.activeExam)actions=button('home','Back to your day →')+`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`;
- else{
-  const f=flow(),day=Math.floor(data.set/SETS_PER_DAY),last=data.set%SETS_PER_DAY===SETS_PER_DAY-1;
-  if(f.phase==='complete')actions=button('forward','Learn the next 10 →')+button('home','Take a break','plain');
-  else if(f.phase==='set-ready')actions=button('start-test','Start recognition test →')+button('home','Later','plain');
-  else if(f.phase==='done')actions=last?`<button class="primary" data-exam="day-${day}">Day ${day+1} challenge →</button>`+button('next-day','Go to the next day','plain'):button('next','Next set →')+button('home','Take a break','plain');
- }
- app.innerHTML=renderCompletion(completionSummary(data),actions||'');
+ app.innerHTML=renderCompletion(completionSummary(data),button('home','Continue →')+(data.activeExam?`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`:''));
 }
 function study(){
  if(data.activeExam){testView();return;}
@@ -172,7 +169,7 @@ function render(focus){
  const fallback=view==='home'?'.day-heading .primary':'#answer, [data-action="continue"], .stage .primary, .choice:not(:disabled)';
  if(focus!==false)(app.querySelector(focus||fallback)||app.querySelector(fallback))?.focus({preventScroll:view==='home'});
 }
-function openSet(set){roadmapSelection=null;data.set=set;data.day=Math.floor(set/SETS_PER_DAY);data.activeExam=null;if(!data.flows[set])data.flows[set]=createFlow();view='study';save();render();}
+function openSet(set,advance=false){roadmapSelection=null;data.set=set;data.day=Math.floor(set/SETS_PER_DAY);data.activeExam=null;if(!data.flows[set])data.flows[set]=createFlow();if(advance){const f=data.flows[set];data.flows[set]=transition(f,f.phase==='complete'?'forward':'start-test',idsForSet(deck,set));}view='study';save();render();}
 function openExam(key,restart=false){
  roadmapSelection=null;
  const [type,d]=key.split('-'),day=Number(d);if(!['day','review'].includes(type)||!Number.isInteger(day)||day<0||day>=DAY_COUNT)return;
@@ -225,6 +222,7 @@ app.addEventListener('click',e=>{
  if(b.hasAttribute('data-close-lesson')){closeLessonDetails();return;}
  if(b.hasAttribute('data-jump-current')){jumpToCurrentLesson();return;}
  if(b.dataset.day!==undefined){roadmapSelection=null;data.day=Number(b.dataset.day);save();render(`[data-day="${data.day}"]`);}
+ else if(b.dataset.resumeSet!==undefined)openSet(Number(b.dataset.resumeSet),true);
  else if(b.dataset.set!==undefined)openSet(Number(b.dataset.set));
  else if(b.dataset.exam)openExam(b.dataset.exam);
  else if(b.dataset.choice!==undefined)submit(b.dataset.choice);

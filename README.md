@@ -1,8 +1,6 @@
-F2 path progress is approved for local commit: batch markers, animated completed nodes, progress updates and next-step cues. [Preview and checks](docs/f2-path-progress.md). F1 is committed as `699d1dff32`; F3–F6 remain planned.
+F3 is implemented locally for review: Continue returns to the roadmap, plays its progress animation, then opens the highlighted next lesson card. Starting the lesson still requires a click. [Behavior, preview and checks](docs/f3-continuation.md).
 
-F1 completion celebration is committed: animated checkmark/medal, brief burst, actual scores and batch progress. [Preview and checks](docs/f1-completion.md). F2 is now local; F3–F6 remain planned. Not published.
-
-Task list: [F series — rewarding lesson experience](docs/roadmap.md): completion celebrations, animated path progress, seamless continuation, sound design, and polish/verification. F1 is local; the remaining tasks are planned.
+F1 completion celebration (`699d1dff32`) and F2 animated path progress (`0e078a7542`) are committed. F4 sound design, F5 verification and F6 richer celebration choreography remain planned. [F-series task list](docs/roadmap.md). No publication.
 
 Local highlight refinement: current/selected path nodes use their existing color, callout and inset border instead of detached green rings. Keyboard focus remains visible. Approved for local commit; the preceding roadmap is committed as `c280e2742e`.
 

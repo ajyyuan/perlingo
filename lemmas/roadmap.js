@@ -16,7 +16,7 @@ export function roadmapModel(data){
  const day=data.day,sets=setsForDay(day),second=day>=10;
  const nodes=second?[]:sets.map((set,i)=>{
   const f=data.flows[set],done=f?.phase==='done';
-  return {key:`set-${set}`,action:`data-set="${set}"`,title:`Words ${set*50+1}–${(set+1)*50}`,label:`Set ${i+1}`,detail:done?'Set complete':!f?'Learn & recall':['set-ready','test'].includes(f.phase)?'Recognition test':`Batch ${f.batch+1} of 5`,done,started:Boolean(f),icon:'star'};
+  return {key:`set-${set}`,action:`${['complete','set-ready'].includes(f?.phase)?'data-resume-set':'data-set'}="${set}"`,title:`Words ${set*50+1}–${(set+1)*50}`,label:`Set ${i+1}`,detail:done?'Set complete':!f?'Learn & recall':['set-ready','test'].includes(f.phase)?'Recognition test':`Batch ${f.batch+1} of 5`,done,started:Boolean(f),icon:'star'};
  });
  for(const [type,title,detail,icon] of [['day','Day challenge','Recall every word','trophy'],['review','In context','Optional sentence practice','chat']]){
   const key=`${type}-${day}`,ex=data.exams[key];
@@ -50,7 +50,7 @@ export function lessonDetails(data,node){
   const complete=f?.phase==='done'?5:['set-ready','test'].includes(f?.phase)?5:(f?.batch||0)+(f?.phase==='complete'?1:0);
   return {complete,total:5,recognition:f?.phase==='done',phase:f?.phase,
    description:f?.phase==='done'?'All five batches and the recognition test are complete.':['set-ready','test'].includes(f?.phase)?'All five batches are complete. Next: the 50-word recognition test.':f?.phase==='complete'?'Batch complete. Continue to the next ten words.':f?.phase==='choice'?`Resume typed recall for batch ${f.batch+1}.`:`Learn ten words at a time, then test your recall.`,
-   action:node.done?'View result':node.started?'Resume lesson':'Start lesson'};
+   action:node.done?'View result':f?.phase==='complete'?'Next batch':f?.phase==='set-ready'?'Start recognition test':node.started?'Resume lesson':'Start lesson'};
  }
  const ex=data.exams[node.key],t=ex?.test;
  const checked=t?Math.min(t.queue.length,t.index+(t.feedback?1:0)):0;
