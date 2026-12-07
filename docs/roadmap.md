@@ -1,3 +1,16 @@
+# Next UI tasks — December 6, 2026
+
+The interactive path, stable floating lesson cards, smoother controls and cleaned-up highlights are approved. Full-pass and recognition mechanics remain in place. No publication is requested.
+
+Next agreed task: make finishing a lesson rewarding. These steps are planned, not implemented:
+
+1. Add a completion screen celebrating actual completion with expressive, smooth animation and an honest progress summary.
+2. Animate the completed node and updated path progress, keeping the roadmap stable.
+3. Provide a clear next-lesson action that opens the appropriate next activity, plus a return-to-path option.
+4. Verify the complete finish-to-next flow on desktop/mobile, including reduced motion and saved-progress restoration; then user review before commit.
+
+Later ideas, not yet specified: timed sessions/commitments and further gamification. SRS, additional forms/context work and post-program retention remain paused. Smooth, satisfying motion and clean, functional UI are ongoing requirements.
+
 # Current focus — December 6, 2026
 
 User redirected work to an inviting visual learning roadmap, inspired by Duolingo’s path. Local implementation adds raised nodes, chapter banners, progress states and responsive navigation. Full-pass and recognition testing are restored; twenty-day grouping retained. [Scope and preview](visual-roadmap.md). SRS/content expansion is paused. The user clarified the next task as functional path interactions: node details, batch progress, resume and return to the current lesson. These are implemented locally with the existing styling retained. Approved for a local commit on December 6; not published. The earlier plan below is historical.

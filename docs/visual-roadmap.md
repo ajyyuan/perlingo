@@ -41,3 +41,5 @@ Verification: all 480 tests pass with `npm test -- tests/*.test.js tests/*.test.
 Functional path follow-up: saved batch progress, keyboard dismissal/focus restoration, cross-day return and resuming the existing recall feedback were verified in the in-app browser without submitting answers. The lesson card fits a 390px viewport. Learning rules and the existing visual palette are unchanged by this follow-up.
 
 December 6 motion refinement: removed the 300px expansion and automatic scroll on inspection. Browser checks confirmed stable node positions through opening/dismissal and a contained floating card at 390px. Focused roadmap/restart tests and syntax checks pass.
+
+Highlight refinement (approved for local commit): removed the detached green rings for current and selected nodes. Current lesson remains identified by its color and next-step label; selection brightens the inset face border. Keyboard focus keeps a compact, distinct outline. The prior roadmap was committed as `c280e2742e`; completion celebrations and animated path advancement are the requested next task, not implemented yet.

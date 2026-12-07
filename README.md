@@ -1,3 +1,5 @@
+Local highlight refinement: current/selected path nodes use their existing color, callout and inset border instead of detached green rings. Keyboard focus remains visible. Approved for local commit; the preceding roadmap is committed as `c280e2742e`.
+
 December 6 local path interactions: tap nodes for floating lesson details, five-batch progress and resume controls without shifting the path; Jump to current lesson returns to saved activity across days. [Behavior and preview](docs/visual-roadmap.md). Approved for a local commit on December 6; not published.
 
 December 6 local visual update: `/lemmas/` opens on a winding lesson roadmap with raised nodes, chapter colors, real completion marks and a compact day overview. Full-pass and recognition tests are restored; the 20-day grouping remains. SRS/content work is paused. [Current behavior and preview](docs/visual-roadmap.md). Approved for local commit; not published.
