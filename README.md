@@ -1,4 +1,6 @@
-F1 completion celebration is approved for local commit: animated checkmark/medal, brief burst, actual scores and batch progress. [Preview and checks](docs/f1-completion.md). F2–F6 remain planned; not published.
+F2 path progress is approved for local commit: batch markers, animated completed nodes, progress updates and next-step cues. [Preview and checks](docs/f2-path-progress.md). F1 is committed as `699d1dff32`; F3–F6 remain planned.
+
+F1 completion celebration is committed: animated checkmark/medal, brief burst, actual scores and batch progress. [Preview and checks](docs/f1-completion.md). F2 is now local; F3–F6 remain planned. Not published.
 
 Task list: [F series — rewarding lesson experience](docs/roadmap.md): completion celebrations, animated path progress, seamless continuation, sound design, and polish/verification. F1 is local; the remaining tasks are planned.
 

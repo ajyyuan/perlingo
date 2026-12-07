@@ -70,3 +70,10 @@ body[data-view="home"] .shell{max-width:1120px}
 .journey .trail-node:hover{transform:translateY(-2px)}
 .journey .trail-node:active{transform:translateY(3px)}
 @media(prefers-reduced-motion:reduce){.lesson-popover{animation:none}}
+
+/* Completion playback never changes path geometry or stored progress. */
+@property --progress{syntax:'<percentage>';inherits:false;initial-value:0%}
+.node-batches{display:flex;gap:3px;width:66px;margin:8px auto 0}
+.trail-label .node-batches span{height:4px;flex:1;margin:0;border-radius:3px;background:#e3e9df}
+.trail-label .node-batches .filled{background:#48a984}
+.trail-line .path-progress-trace{stroke:#7eb79b;stroke-width:5;stroke-dasharray:1;stroke-dashoffset:0;opacity:0;pointer-events:none}

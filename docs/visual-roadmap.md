@@ -43,3 +43,5 @@ Functional path follow-up: saved batch progress, keyboard dismissal/focus restor
 December 6 motion refinement: removed the 300px expansion and automatic scroll on inspection. Browser checks confirmed stable node positions through opening/dismissal and a contained floating card at 390px. Focused roadmap/restart tests and syntax checks pass.
 
 Highlight refinement (approved for local commit): removed the detached green rings for current and selected nodes. Current lesson remains identified by its color and next-step label; selection brightens the inset face border. Keyboard focus keeps a compact, distinct outline. The prior roadmap was committed as `c280e2742e`; completion celebrations and animated path advancement are the requested next task, not implemented yet.
+
+F2 follow-up: five compact markers show actual batch completion below each set. Fresh progress plays a one-time animation on return to the path, with fixed node geometry and reduced-motion support. [Scope and verification](f2-path-progress.md).

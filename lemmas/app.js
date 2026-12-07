@@ -1,3 +1,4 @@
+import {pathSnapshot,pathChange,animatePathProgress} from './path-progress.js';
 import {completionSummary,renderCompletion} from './completion-screen.js';
 import {renderRoadmap,roadmapModel,currentLesson} from './roadmap.js';
 import {createRetryForms,submitAnswer,retryMessage} from './answer-attempt.js';
@@ -53,8 +54,12 @@ function head(label,count,badge='Learn'){return `<div class="study-head"><div cl
 function stage(title,copy,actions,label='Your progress'){
  app.innerHTML=`<section class="concept stage">${head(label,'',title.includes('complete')||title==='Ten checked.'?'Complete':'Next')}<div class="concept-body"><h1>${title}</h1><p class="muted">${copy}</p><div class="stage-actions">${actions}</div></div></section>`;
 }
-let roadmapSelection=null;
-function home(){app.innerHTML=renderRoadmap(data,{selectedNode:roadmapSelection});}
+let roadmapSelection=null,pendingPathChange=null;
+function home(){
+ const change=pendingPathChange?.day===data.day?pendingPathChange:null;pendingPathChange=null;
+ app.innerHTML=renderRoadmap(data,{selectedNode:roadmapSelection});
+ if(change)unmount=animatePathProgress(app,change);
+}
 function closeLessonDetails(restoreFocus=true){
  const key=roadmapSelection;roadmapSelection=null;
  const anchor=app.querySelector('#lesson-detail'),node=app.querySelector(`[data-node="${key}"]`);
@@ -204,7 +209,9 @@ function act(action){
  if(action==='skip'){submit('');return;}
  if(action==='continue'){
   const t=activeTest();if(!t?.feedback)return;
+  const previousPath=pathSnapshot(data);
   const next=advanceTest(t);justCompleted=next.done&&!t.done;if(data.activeExam)data.exams[data.activeExam].test=next;else data.flows[data.set]=finishTest(flow(),next);
+  if(justCompleted)pendingPathChange=pathChange(previousPath,data);
  }else if(!data.activeExam)data.flows[data.set]=transition(flow(),action,idsForSet(deck,data.set));
  data.practiced[data.set]=Math.max(data.practiced[data.set]||0,completedCount(flow()));save();render('#answer, [data-action="start-test"]');
  if(justCompleted)completionFeedback.celebrate(app);
@@ -283,7 +290,7 @@ try{
   initialAccount:()=>createCourseProgress(deck),autoLink:true,offerGuestOnSignIn:true,
   onProgressChoice:()=>{const dialog=document.querySelector('#course-account');if(!dialog.open)dialog.showModal();},remoteFactory:lemmaRemote,
   validate:p=>validProgress(p,deck),describe:p=>`day ${(p?.day||0)+1}, set ${(p?.set||0)+1}, card ${(p?.flows?.[p?.set]?.batch||0)*10+(p?.flows?.[p?.set]?.index||0)+1} · ${Object.values(p?.practiced||{}).reduce((sum,n)=>sum+n,0)} words practiced`,
-  apply:p=>{dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
+  apply:p=>{dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;pendingPathChange=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
   onStorageError:()=>{warning.hidden=false;warning.textContent='Account progress could not be saved. Open Account for details.';}
  });
  account.mount();account.start();
