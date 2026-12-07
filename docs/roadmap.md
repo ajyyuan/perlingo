@@ -1,3 +1,11 @@
+# Current focus — December 6, 2026
+
+User redirected work to an inviting visual learning roadmap, inspired by Duolingo’s path. Local implementation adds raised nodes, chapter banners, progress states and responsive navigation. Full-pass and recognition testing are restored; twenty-day grouping retained. [Scope and preview](visual-roadmap.md). SRS/content expansion is paused. The user clarified the next task as functional path interactions: node details, batch progress, resume and return to the current lesson. These are implemented locally with the existing styling retained. Approved for a local commit on December 6; not published. The earlier plan below is historical.
+
+# Current Lemmas work — December 5, 2026
+
+The user selected a twenty-program-day retention redesign. Step 1 is implemented locally for review: ten sequential 150-word learning days, ten alternating recall days, finish-after-repair batches, optional day/context practice and preserved progress/recovery. [Scope and preview](twenty-day-program.md). Not committed or published. Next: real-date review queue; then separate context tracking and integrated second-pass batches. Timers/gamification remain later design work. Earlier plans below are historical and do not supersede this selected task.
+
 # Perlingo roadmap
 
 The current Lemmas product ideas are recorded below as tentative future work. E1–E3 retain the earlier workstream backlog; C and D retain implementation history. The user authorized continuous curriculum work using the established source-comparison method; individual content batches do not require separate approval. User approval still precedes each commit. Keep this file and the relevant specifications current with implementation.

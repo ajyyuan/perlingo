@@ -1,3 +1,4 @@
+import {blockForDay} from '../lemmas/schedule.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlow,transition,batchIds,completedCount,restoreFlows,finishTest} from '../lemmas/workflow.js';
@@ -11,7 +12,7 @@ test('ten learning cards precede a shuffled typed test; navigation cannot mark a
  let f=createFlow();assert.deepEqual(move(f,'know'),f);assert.deepEqual(move(f,'previous'),f);f=learn(f);
  assert.equal(f.phase,'choice');assert.deepEqual(new Set(f.test.queue),new Set(ids.slice(0,10)));assert.deepEqual(move(f,'forward'),f);
 });
-test('batch misses repeat, then all five batches lead to a separate 50-word recognition test',()=>{
+test('batch repairs lead to a perfect full pass, then a separate recognition test',()=>{
  let f=learn(createFlow()),c=cards.get(f.test.queue[0]);
  f=finishTest(f,advanceTest(checkAnswer(f.test,'wrong',c)));
  for(let i=1;i<10;i++){c=cards.get(f.test.queue[f.test.index]);f=finishTest(f,advanceTest(checkAnswer(f.test,c.lemma,c)));}
@@ -19,8 +20,9 @@ test('batch misses repeat, then all five batches lead to a separate 50-word reco
  f=finishTest(f,pass(f.test));assert.equal(f.phase,'complete');assert.equal(f.test.firstCorrect,9);assert.equal(completedCount(f),10);
  for(let i=1;i<5;i++){f=move(f,'forward');assert.equal(batchIds(ids,f)[0],ids[i*10]);f=learn(f);f=finishTest(f,pass(f.test));}
  assert.equal(f.phase,'set-ready');assert.equal(completedCount(f),50);
- f=move(f,'start-test');assert.equal(f.test.kind,'choice');assert.equal(f.test.ids.length,50);assert.equal(f.phase,'test');
- f=finishTest(f,pass(f.test));assert.equal(f.phase,'done');assert.equal(f.test.firstCorrect,50);
+ f=move(f,'start-test');assert.equal(f.test.kind,'choice');assert.equal(f.test.ids.length,50);
+ f=finishTest(f,pass(f.test));assert.equal(f.phase,'done');
+ assert.deepEqual(restoreFlows({0:f},deck),{0:f});
 });
 test('answer checking requires the target headword, preserves ñ and accents, and cannot double-score',()=>{
  const c={id:'x',lemma:'sí',meaning:'yes'},t=createTest('typed',['x']);
@@ -33,10 +35,10 @@ test('choice options use the reviewed card and keep four distinct meanings',()=>
  const c={id:'corpes:el:T',meaning:'the'};
  const options=optionsFor(c,()=>0.5);assert.equal(options.length,4);assert.equal(new Set(options.map(normalize)).size,4);assert.equal(options.filter(v=>v==='the').length,1);
 });
-test('day samples have exactly five unique cards from each of the five sets and stay in their day',()=>{
- for(let day=0;day<6;day++){
-  const sample=sampleDay(deck,day);assert.equal(new Set(sample).size,25);
-  for(let set=0;set<5;set++)assert.equal(sample.filter(id=>deck.slice(day*250+set*50,day*250+set*50+50).some(c=>c.id===id)).length,5);
+test('day samples have exactly five unique cards from each of the three sets and stay in their day',()=>{
+ for(let day=0;day<20;day++){
+  const sample=sampleDay(deck,day);assert.equal(new Set(sample).size,15);
+  for(let set=0;set<3;set++)assert.equal(sample.filter(id=>deck.slice(blockForDay(day)*150+set*50,blockForDay(day)*150+set*50+50).some(c=>c.id===id)).length,5);
  }
 });
 test('restore preserves checked answers and rejects incomplete, wrong-kind, or cross-set tests',()=>{

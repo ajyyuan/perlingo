@@ -57,13 +57,13 @@ test('sentence alternatives are authored separately; recognition and unrelated h
 });
 
 test('unfinished day test restores unchanged and completes using reviewed alternatives without a restart',()=>{
- const p=restoreProgress(null,deck),ids=deck.slice(0,250).map(c=>c.id);let t=createTest('typed',ids,()=>.5);
+ const p=restoreProgress(null,deck),ids=deck.slice(0,150).map(c=>c.id);let t=createTest('typed',ids,()=>.5);
  t=advanceTest(checkAnswer(t,'wrong',byId.get(t.queue[0])));
  t.draft='saved answer';p.exams['day-0']={type:'day',day:0,test:t};p.activeExam='day-0';
  const resumed=restoreProgress(JSON.parse(JSON.stringify(p)),deck);
  assert.deepEqual(resumed,p);assert.ok(validProgress(resumed,deck));t=resumed.exams['day-0'].test;
  while(!t.done){const card=byId.get(t.queue[t.index]);t=advanceTest(checkAnswer(t,typedAnswers(card).at(-1),card));}
- assert.equal(t.firstCorrect,249);assert.equal(t.pass,2);assert.equal(t.done,true);
+ assert.equal(t.firstCorrect,149);assert.equal(t.pass,2);assert.equal(t.done,true);
 });
 
 test('every reviewed contrast is taught on its member cards, including distinct-answer pairs',()=>{

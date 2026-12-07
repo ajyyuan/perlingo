@@ -1,4 +1,4 @@
-import {DAY_COUNT,WORDS_PER_DAY} from '../lemmas/schedule.js';
+import {DAY_COUNT,WORDS_PER_DAY,blockForDay} from '../lemmas/schedule.js';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {contextPilot} from '../lemmas/context-pilot.js';
@@ -83,7 +83,7 @@ if(errors.length){console.log(errors.join('\n'));process.exitCode=1;}else{
  if(unknown.size||ambiguous.size){console.log('UNKNOWN:',[...unknown].sort().join(', '));console.log('AMBIGUOUS:',JSON.stringify(Object.fromEntries(ambiguous),null,2));process.exitCode=1;}
  else{
   fs.writeFileSync('lemmas/data/context.json',JSON.stringify({version:3,contexts:bank,concepts:{...Object.fromEntries(Object.entries(concepts).map(([k,v])=>['context:'+k,v])),...targetConcepts}},null,2)+'\n');
-  fs.writeFileSync('data/spanish-lemmas/context/coverage.json',JSON.stringify({version:3,count:bank.length,sourceHashes:Object.fromEntries(sourceFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(p)).digest('hex')])),perDay:Array.from({length:DAY_COUNT},(_,d)=>bank.slice(d*WORDS_PER_DAY,(d+1)*WORDS_PER_DAY).length),uniqueSentences:new Set(bank.map(c=>c.example.text)).size,entries:rows},null,2)+'\n');
+  fs.writeFileSync('data/spanish-lemmas/context/coverage.json',JSON.stringify({version:3,count:bank.length,sourceHashes:Object.fromEntries(sourceFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(p)).digest('hex')])),perDay:Array.from({length:DAY_COUNT},(_,d)=>bank.slice(blockForDay(d)*WORDS_PER_DAY,(blockForDay(d)+1)*WORDS_PER_DAY).length),uniqueSentences:new Set(bank.map(c=>c.example.text)).size,entries:rows},null,2)+'\n');
   console.log(`Built ${bank.length} contexts, ${new Set(bank.map(c=>c.example.text)).size} distinct sentences.`);
  }
 }

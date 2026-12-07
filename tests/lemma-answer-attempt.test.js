@@ -150,7 +150,7 @@ test('pending retries survive progress restore and invalid retry state is reject
   const target = card('saber');
   const state = attempt(createTest('typed', [target.id]), 'sbaer', target);
   const progress = restoreProgress(null, deck);
-  const ids = deck.slice(0, 250).map(card => card.id);
+  const ids = deck.slice(0, 150).map(card => card.id);
   const exam = createTest('typed', ids);
   exam.queue = [target.id, ...exam.queue.filter(id => id !== target.id)];
   progress.exams['day-0'] = {type: 'day', day: 0, test: attempt(exam, 'supisde', target)};

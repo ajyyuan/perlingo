@@ -1,6 +1,14 @@
-# Edited CORPES Spanish sprint
+# Edited CORPES Spanish program
 
-## Current local implementation
+## Current visual roadmap — December 6, 2026
+
+The [visual roadmap](visual-roadmap.md) is the current local experience. It keeps twenty days and restores full-pass and recognition-test mechanics, with explicit preservation of completed preview results. SRS/content expansion is paused.
+
+## Earlier program prototype — December 5, 2026
+
+The [twenty-day program foundation](twenty-day-program.md) supersedes the six-day schedule, mandatory recognition tests, full-day tests and perfect-pass batch rules described below. It preserves the teaching bank and set progress with a recovery snapshot. See that historical document for its original behavior, migration, local testing and the explicitly pending SRS/context work. The older sections retain source and implementation history; their schedule and test-flow descriptions are not the current local program.
+
+## Earlier implementation and historical change records
 
 `http://127.0.0.1:5173/lemmas/` contains 1,500 headword/POS cards (1,455 distinct spellings), in 30 sets of 50. The user explicitly selected the edited CORPES deck. The user approved publication on October 27, 2026. Sites version 24 includes the course, integrated study cards, accuracy corrections, account sync, course resets and shared sentence interactions at https://perlingo.app/lemmas/. See the README publication records for exact source and deployment IDs. Signed-in progress syncs with the account; guest progress remains browser-local and is never automatically imported.
 

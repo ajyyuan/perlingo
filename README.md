@@ -1,3 +1,9 @@
+December 6 local path interactions: tap nodes for floating lesson details, five-batch progress and resume controls without shifting the path; Jump to current lesson returns to saved activity across days. [Behavior and preview](docs/visual-roadmap.md). Approved for a local commit on December 6; not published.
+
+December 6 local visual update: `/lemmas/` opens on a winding lesson roadmap with raised nodes, chapter colors, real completion marks and a compact day overview. Full-pass and recognition tests are restored; the 20-day grouping remains. SRS/content work is paused. [Current behavior and preview](docs/visual-roadmap.md). Approved for local commit; not published.
+
+Historical December 5 prototype (test-flow changes superseded above): `/lemmas/` now has ten 150-word learning days and ten alternating recall days. Batch repairs finish without another full pass, and recognition/day tests are no longer mandatory. Existing set progress is retained with a pre-migration recovery snapshot. Dated SRS and integrated second-pass context batches remain future steps. [Current scope and preview](docs/twenty-day-program.md). Uncommitted and unpublished; earlier release notes below are historical.
+
 Published keyboard fix (November 7, Sites version 46): learning-card arrows continue navigating after selecting a verb form, chart, or forms category. Text editing and open dialogs retain their keyboard protections. [Preview checks](docs/lemmas.md#november-7-forms-card-navigation).
 
 # Perlingo

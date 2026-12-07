@@ -1,6 +1,7 @@
+import {renderRoadmap,roadmapModel,currentLesson} from './roadmap.js';
 import {createRetryForms,submitAnswer,retryMessage} from './answer-attempt.js';
 import {typedAnswers,typedPrompt,typedFeedbackAnswer,typedAnswerNote,typedInstruction} from './recall-policy.js';
-import {SETS_PER_DAY,WORDS_PER_DAY,DAY_COUNT} from './schedule.js';
+import {SETS_PER_DAY,WORDS_PER_DAY,DAY_COUNT,blockForDay,setsForDay} from './schedule.js';
 import {createCompletionFeedback} from './completion-feedback.js';
 import {setCourseExampleSeed} from './row-examples.js';
 import {exampleNoteHref} from './example-mode.js';
@@ -21,7 +22,7 @@ import {createRecordedDictation} from './recorded-dictation.js';
 import {sentenceMarkup,wordButton} from './word-help.js';
 import {examIds,restartExamTest,firstPassScore} from './exam-state.js';
 import {createFlow,batchIds,completedCount,transition,finishTest} from './workflow.js';
-import {createTest,advanceTest,currentChoiceOptions,normalize} from './assessment.js';
+import {createPracticeTest,advanceTest,currentChoiceOptions,normalize} from './assessment.js';
 import {loadNotes} from './notes-library.js';
 import {mountNote,notesOwnKeyboard,esc} from './note-view.js';
 import {KEY,idsForSet} from './session.js';
@@ -38,12 +39,12 @@ const microphone='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 const speaker='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>';
 let account=null;
 let retryForms;
-let deck,byId,notes,concepts,data,view='study',search='',unmount=()=>{},studyCard=null;
+let deck,byId,notes,concepts,data,view='home',search='',unmount=()=>{},studyCard=null;
 const save=()=>{if(account?.save(data))return;try{localStorage.setItem(KEY,JSON.stringify(data));}catch{warning.hidden=false;warning.textContent='Progress could not be saved. Keep this tab open to continue.';}};
 const flow=()=>data.flows[data.set];
-const dayCards=d=>deck.slice(d*WORDS_PER_DAY,(d+1)*WORDS_PER_DAY);
-const setCount=d=>Array.from({length:SETS_PER_DAY},(_,i)=>data.flows[d*SETS_PER_DAY+i]?.phase==='done').filter(Boolean).length;
-const practiced=d=>Array.from({length:SETS_PER_DAY},(_,i)=>data.practiced[d*SETS_PER_DAY+i]||0).reduce((a,b)=>a+b,0);
+const dayCards=d=>deck.slice(blockForDay(d)*WORDS_PER_DAY,(blockForDay(d)+1)*WORDS_PER_DAY);
+const setCount=d=>setsForDay(d).map(s=>data.flows[s]?.phase==='done').filter(Boolean).length;
+const practiced=d=>setsForDay(d).map(s=>data.practiced[s]||0).reduce((a,b)=>a+b,0);
 const activeTest=()=>data.activeExam?data.exams[data.activeExam].test:flow().test;
 const button=(action,label,cls='primary')=>`<button class="${cls}" data-action="${action}">${label}</button>`;
 const listen=c=>`<button class="listen" data-speak="${esc(c.lemma)}" aria-label="Listen to ${esc(c.lemma)}">${speaker}</button>`;
@@ -51,11 +52,43 @@ function head(label,count,badge='Learn'){return `<div class="study-head"><div cl
 function stage(title,copy,actions,label='Your progress'){
  app.innerHTML=`<section class="concept stage">${head(label,'',title.includes('complete')||title==='Ten checked.'?'Complete':'Next')}<div class="concept-body"><h1>${title}</h1><p class="muted">${copy}</p><div class="stage-actions">${actions}</div></div></section>`;
 }
-function home(){
- const day=data.day,start=day*SETS_PER_DAY,sets=Array.from({length:SETS_PER_DAY},(_,i)=>start+i),next=sets.includes(data.set)&&data.flows[data.set]?.phase!=='done'?data.set:sets.find(s=>data.flows[s]?.phase!=='done')??start;
- const reviewRow=(d,previous=false)=>{const exam=data.exams[`review-${d}`],done=exam?.test.done;return `<div class="review-row"><div><strong>${previous?'Previous day · ':''}Day ${d+1} context review</strong><p>All ${WORDS_PER_DAY} words · complete the sentence${done?` · ${firstPassScore(exam.test)} · Passed`:''}</p></div><button class="secondary" data-exam="review-${d}">${done?'Review again':exam?'Resume':'Start'} →</button></div>`;};
- app.innerHTML=`<section class="course-page"><div class="course-title"><p class="eyebrow">Spanish · 1,500 words</p><h1>Your six days.</h1></div><nav class="days" aria-label="Study day">${Array.from({length:DAY_COUNT},(_,d)=>`<button data-day="${d}" aria-pressed="${d===day}">Day ${d+1}</button>`).join('')}</nav>${day>0?reviewRow(day-1,true):''}<div class="day-heading"><div><h2>Day ${day+1}</h2><span>${practiced(day)} / ${WORDS_PER_DAY} learned · ${setCount(day)} / ${SETS_PER_DAY} sets tested</span></div><button class="primary" data-set="${next}">${data.flows[next]?'Continue':'Start'} →</button></div><div class="set-list">${sets.map(s=>{const f=data.flows[s],label=!f?'Not started':f.phase==='done'?`Test complete · ${f.test.firstCorrect}/50 first try`:['set-ready','test'].includes(f.phase)?'50 learned · Set test':`Batch ${f.batch+1} / 5 · ${f.phase==='choice'?'Typed recall':f.phase==='complete'?'Checked':'Learning'}`;return `<button data-set="${s}"><span class="set-number">${String(s+1).padStart(2,'0')}</span><span><strong>Words ${s*50+1}–${s*50+50}</strong><small>${label}</small></span><span aria-hidden="true">${f?.phase==='done'?'✓':'→'}</span></button>`;}).join('')}</div><div class="review-row"><div><strong>Day ${day+1} test</strong><p>All ${WORDS_PER_DAY} words · typed Spanish recall${data.exams[`day-${day}`]?.test.done?` · ${firstPassScore(data.exams[`day-${day}`].test)}`:''}</p></div><button class="secondary" data-exam="day-${day}">${data.exams[`day-${day}`]&&!data.exams[`day-${day}`].test.done?'Resume':'Start'} →</button></div>${reviewRow(day)}</section>`;
+let roadmapSelection=null;
+function home(){app.innerHTML=renderRoadmap(data,{selectedNode:roadmapSelection});}
+function closeLessonDetails(restoreFocus=true){
+ const key=roadmapSelection;roadmapSelection=null;
+ const anchor=app.querySelector('#lesson-detail'),node=app.querySelector(`[data-node="${key}"]`);
+ node?.setAttribute('aria-expanded','false');node?.removeAttribute('aria-controls');
+ node?.closest('.trail-stop')?.classList.remove('is-selected');
+ if(restoreFocus)node?.focus({preventScroll:true});
+ if(anchor){
+  anchor.style.pointerEvents='none';anchor.inert=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)anchor.remove();
+  else anchor.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out'}).finished.then(()=>anchor.remove());
+ }
 }
+function inspectLesson(key){
+ if(!roadmapModel(data).nodes.some(n=>n.key===key))return;
+ if(roadmapSelection===key){closeLessonDetails();return;}
+ roadmapSelection=key;render('#lesson-detail .journey-continue');
+ const anchor=app.querySelector('#lesson-detail'),trail=app.querySelector('.trail');
+ const node=app.querySelector(`[data-node="${key}"]`);
+ if(anchor&&trail&&node){
+  const bounds=trail.getBoundingClientRect(),target=node.getBoundingClientRect();
+  const height=anchor.getBoundingClientRect().height,width=anchor.getBoundingClientRect().width;
+  const below=target.bottom+18,above=target.top-height-18;
+  const top=below+height<=innerHeight-16?below:above>=16?above:Math.max(16,innerHeight-height-16);
+  const center=Math.max(width/2+16,Math.min(innerWidth-width/2-16,target.left+target.width/2));
+  anchor.style.top=`${top-bounds.top}px`;anchor.style.left=`${center-bounds.left}px`;
+  anchor.classList.toggle('opens-above',top<target.top);
+ }
+}
+function jumpToCurrentLesson(){
+ const target=currentLesson(data);roadmapSelection=null;data.day=target.day;save();
+ render(`[data-node="${target.key}"]`);
+ app.querySelector(`[data-node="${target.key}"]`)?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+
+
 function learning(){
  const f=flow(),c=byId.get(batchIds(idsForSet(deck,data.set),f)[f.index]);
  studyCard=mountStudyCard(app,notes.get(c.id),concepts,{voice,speak,heading:head(`Day ${Math.floor(data.set/SETS_PER_DAY)+1} · Set ${data.set+1} · Batch ${f.batch+1}`,`${String(f.index+1).padStart(2,'0')} / 10`),index:f.index});
@@ -73,19 +106,19 @@ function testView(){
  const expected=context?(feedback?.correct?contextFeedbackAnswer(c.context,feedback.response):c.context.answers[0]):choice?c.meaning:feedback?.correct?typedFeedbackAnswer(c,feedback.response,normalize):c.lemma;
  const cue=recallCue(c,t.kind);
  const explanation=context?`<p class="context-explanation">${esc(c.context.explanation)}</p><p class="hint">Headword: <span lang="es">${esc(c.lemma)}</span> · ${esc(c.meaning)}</p>`:'';
- app.innerHTML=`<section class="quiz typed">${head(label,`${t.index+1} / ${t.queue.length}`,t.mode==='repair'?'Repair':`Pass ${t.pass}`)}${context?`<p class="context-translation">${esc(c.context.example.translation)}</p>${cue?`<p class="test-cue">${esc(cue)}</p>`:''}<h1 class="context-sentence" lang="es">${sentence}${feedback?sentenceAudio(c.context.example.text):''}</h1>${!feedback?'<p id="audio-status" role="status"></p>':''}`:`<h1 class="word ${prompt.length>30?'long-word':''}" ${choice?'lang="es"':''}>${esc(prompt)}</h1>`}${context?'':`<p class="test-cue">${esc(cue)} · ${choice?'Choose the meaning':esc(typedInstruction(c))}</p>`}${choice?`<div class="choices" role="group" aria-label="Choose the English meaning">${t.options.map((value,i)=>`<button class="choice ${feedback&&value===c.meaning?'correct':''} ${feedback&&!feedback.correct&&value===feedback.response?'incorrect':''}" data-choice="${esc(value)}" ${feedback?'disabled':''}><span class="choice-letter">${String.fromCharCode(65+i)}</span>${esc(value)}${feedback&&value===c.meaning?'<span class="choice-mark">✓</span>':''}</button>`).join('')}</div>`:feedback?'':`<form id="answer-form"><label class="sr-only" for="answer">${context?'Missing Spanish word':'Spanish headword'}</label><div class="answer-line"><input class="typed-answer" id="answer" name="answer" lang="es" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="retry-hint" placeholder="${context?'One missing word…':'Type in Spanish…'}" value="${esc(feedback?.response??t.draft??'')}" ${feedback?'readonly':''}>${!feedback?`<div class="voice-input"><button type="button" class="plain dictation-mic" data-action="dictate" aria-label="Dictate answer" aria-pressed="false" title="Dictate in Spanish; stops after a pause. Audio is transcribed by Azure Speech." ${dictation.supported?'':'disabled'}>${microphone}</button></div>`:''}</div>${!feedback?`<div class="answer-tools"><details class="input-tools"><summary aria-label="Accented letters" title="Accented letters">áéñ</summary><div class="accent-keys">${[...'áéíóúüñ'].map(ch=>`<button type="button" data-accent="${ch}" aria-label="Insert ${ch}" ${feedback?'disabled':''}>${ch}</button>`).join('')}</div></details></div>`:''}<p id="retry-hint" class="hint" role="status">${t.retry?esc(retryMessage(t.retry,c.partOfSpeech)):''}</p>${!feedback?'<div class="test-actions"><button class="secondary" type="button" data-action="skip">Show answer</button><button class="primary" type="submit">Check →</button></div>':''}</form>`}<div class="test-feedback ${feedback?(feedback.correct?'is-correct':'is-incorrect'):''}" role="status">${feedback?`<p class="feedback-title">${feedback.correct?(t.kind==='typed'&&normalize(feedback.response)!==normalize(c.lemma)?'✓ Also correct':'✓ Correct'):context?(feedback.formError?'Right lemma; this sentence needs a different form:':'The target word in this sentence is:'):choice?'The matching meaning is:':'The headword for this card is:'}</p>${!feedback.correct&&feedback.response?`<p class="submitted-answer">You answered: ${esc(feedback.response)}</p>`:''}<p class="expected">${esc(expected)} ${!choice?listen({...c,lemma:expected}):''}</p>${!feedback.correct?'<p class="hint">This answer needs an unaided retry after this pass.</p>':''}${explanation}${t.kind==='typed'&&feedback.correct&&normalize(feedback.response)!==normalize(c.lemma)?`<p class="hint">This card teaches <span lang="es">${esc(c.lemma)}</span>.</p>`:''}${t.kind==='typed'&&typedAnswerNote(c)?`<p class="hint">${esc(typedAnswerNote(c))}</p>`:''}${context&&c.context.answerNote?`<p class="hint">${esc(c.context.answerNote)}</p>`:''}${(t.failures[c.id]||0)>=3?`<details class="relearn"><summary>Take a moment to relearn this word</summary><p>${esc(c.lemma)} — ${esc(c.meaning)}</p><p>${esc(notes.get(c.id).pattern)}</p><p>${esc(notes.get(c.id).tip)}</p></details>`:''}<p id="audio-status" role="status"></p>`:''}</div>${feedback?`<div class="continue-row">${button('continue','Continue →')}</div>`:''}<div class="test-footer">${exam?`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`:''}<div class="quick-word rule-help"><button class="rule-trigger" aria-describedby="pass-info" type="button">Passing & scores ⓘ</button><div class="quick-meaning" id="pass-info" role="tooltip"><p>Complete a perfect full pass to clear this stage. Finish each pass, then retry every miss unaided before a new full pass. Close spelling and form attempts can be corrected for full credit. Show answer counts as a miss.</p><p>${t.round===1?'First pass: '+t.firstCorrect+' correct so far':firstPassScore(t)}. This score stays separate.</p></div></div><button class="plain sound-toggle-label" type="button" data-action="answer-sound" aria-pressed="${data.answerSound!==false}">Sound ${data.answerSound!==false?'on':'off'}</button></div></section>`;
+ app.innerHTML=`<section class="quiz typed">${head(label,`${t.index+1} / ${t.queue.length}`,t.mode==='repair'?'Repair':t.rules===3?'Recall':`Pass ${t.pass}`)}${context?`<p class="context-translation">${esc(c.context.example.translation)}</p>${cue?`<p class="test-cue">${esc(cue)}</p>`:''}<h1 class="context-sentence" lang="es">${sentence}${feedback?sentenceAudio(c.context.example.text):''}</h1>${!feedback?'<p id="audio-status" role="status"></p>':''}`:`<h1 class="word ${prompt.length>30?'long-word':''}" ${choice?'lang="es"':''}>${esc(prompt)}</h1>`}${context?'':`<p class="test-cue">${esc(cue)} · ${choice?'Choose the meaning':esc(typedInstruction(c))}</p>`}${choice?`<div class="choices" role="group" aria-label="Choose the English meaning">${t.options.map((value,i)=>`<button class="choice ${feedback&&value===c.meaning?'correct':''} ${feedback&&!feedback.correct&&value===feedback.response?'incorrect':''}" data-choice="${esc(value)}" ${feedback?'disabled':''}><span class="choice-letter">${String.fromCharCode(65+i)}</span>${esc(value)}${feedback&&value===c.meaning?'<span class="choice-mark">✓</span>':''}</button>`).join('')}</div>`:feedback?'':`<form id="answer-form"><label class="sr-only" for="answer">${context?'Missing Spanish word':'Spanish headword'}</label><div class="answer-line"><input class="typed-answer" id="answer" name="answer" lang="es" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="retry-hint" placeholder="${context?'One missing word…':'Type in Spanish…'}" value="${esc(feedback?.response??t.draft??'')}" ${feedback?'readonly':''}>${!feedback?`<div class="voice-input"><button type="button" class="plain dictation-mic" data-action="dictate" aria-label="Dictate answer" aria-pressed="false" title="Dictate in Spanish; stops after a pause. Audio is transcribed by Azure Speech." ${dictation.supported?'':'disabled'}>${microphone}</button></div>`:''}</div>${!feedback?`<div class="answer-tools"><details class="input-tools"><summary aria-label="Accented letters" title="Accented letters">áéñ</summary><div class="accent-keys">${[...'áéíóúüñ'].map(ch=>`<button type="button" data-accent="${ch}" aria-label="Insert ${ch}" ${feedback?'disabled':''}>${ch}</button>`).join('')}</div></details></div>`:''}<p id="retry-hint" class="hint" role="status">${t.retry?esc(retryMessage(t.retry,c.partOfSpeech)):''}</p>${!feedback?'<div class="test-actions"><button class="secondary" type="button" data-action="skip">Show answer</button><button class="primary" type="submit">Check →</button></div>':''}</form>`}<div class="test-feedback ${feedback?(feedback.correct?'is-correct':'is-incorrect'):''}" role="status">${feedback?`<p class="feedback-title">${feedback.correct?(t.kind==='typed'&&normalize(feedback.response)!==normalize(c.lemma)?'✓ Also correct':'✓ Correct'):context?(feedback.formError?'Right lemma; this sentence needs a different form:':'The target word in this sentence is:'):choice?'The matching meaning is:':'The headword for this card is:'}</p>${!feedback.correct&&feedback.response?`<p class="submitted-answer">You answered: ${esc(feedback.response)}</p>`:''}<p class="expected">${esc(expected)} ${!choice?listen({...c,lemma:expected}):''}</p>${!feedback.correct?'<p class="hint">This answer needs an unaided retry after this pass.</p>':''}${explanation}${t.kind==='typed'&&feedback.correct&&normalize(feedback.response)!==normalize(c.lemma)?`<p class="hint">This card teaches <span lang="es">${esc(c.lemma)}</span>.</p>`:''}${t.kind==='typed'&&typedAnswerNote(c)?`<p class="hint">${esc(typedAnswerNote(c))}</p>`:''}${context&&c.context.answerNote?`<p class="hint">${esc(c.context.answerNote)}</p>`:''}${(t.failures[c.id]||0)>=3?`<details class="relearn"><summary>Take a moment to relearn this word</summary><p>${esc(c.lemma)} — ${esc(c.meaning)}</p><p>${esc(notes.get(c.id).pattern)}</p><p>${esc(notes.get(c.id).tip)}</p></details>`:''}<p id="audio-status" role="status"></p>`:''}</div>${feedback?`<div class="continue-row">${button('continue','Continue →')}</div>`:''}<div class="test-footer">${exam?`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`:''}<div class="quick-word rule-help"><button class="rule-trigger" aria-describedby="pass-info" type="button">Passing & scores ⓘ</button><div class="quick-meaning" id="pass-info" role="tooltip"><p>${t.rules===3?'Answer each question, then repair any misses unaided. No additional full pass is required.':'Complete a perfect full pass to clear this stage. Repair misses before a new full pass.'} Close spelling and form attempts can be corrected for full credit. Show answer counts as a miss.</p><p>${t.round===1?'First pass: '+t.firstCorrect+' correct so far':firstPassScore(t)}. This score stays separate.</p></div></div><button class="plain sound-toggle-label" type="button" data-action="answer-sound" aria-pressed="${data.answerSound!==false}">Sound ${data.answerSound!==false?'on':'off'}</button></div></section>`;
  const form=app.querySelector('#answer-form');form?.querySelector('#answer').addEventListener('input',e=>{dictation.cancel();t.draft=e.target.value;save();});form?.addEventListener('submit',e=>{e.preventDefault();const input=form.querySelector('#answer');if(input.value.trim())submit(input.value);else input.focus();});
 }
 
 const completionFeedback=createCompletionFeedback({enabled:()=>data.answerSound!==false});
 function testDone(){
- if(data.activeExam){const ex=data.exams[data.activeExam],t=ex.test;stage(`${ex.type==='review'?'Review':'Day test'} complete.`,`${firstPassScore(t)}. A fully correct pass completed.`,button('home','Back to your day →')+`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`,`Day ${ex.day+1}`);return;}
- const f=flow(),t=f.test,score=`${firstPassScore(t)}. A fully correct pass completed.`;
+ if(data.activeExam){const ex=data.exams[data.activeExam],t=ex.test;stage(`${ex.type==='review'?'Review':'Day test'} complete.`,`${firstPassScore(t)}. ${t.rules===3?'All answers recalled; any misses repaired.':'A fully correct pass completed.'}`,button('home','Back to your day →')+`<span class="restart-control">${button('restart-exam','Restart test','plain')}</span>`,`Day ${ex.day+1}`);return;}
+ const f=flow(),t=f.test,score=`${firstPassScore(t)}. ${t.rules===3?'All answers recalled; any misses repaired.':'A fully correct pass completed.'}`;
  if(f.phase==='complete')stage('Ten checked.',score,button('forward','Learn the next 10 →')+button('home','Take a break','plain'),`Set ${data.set+1} · Batch ${f.batch+1} / 5`);
  else if(f.phase==='set-ready')stage('Now, recognize all fifty.',`${score} You’ve checked all five batches. Next: choose the English meaning for each of the 50 Spanish headwords.`,button('start-test','Start set test →')+button('home','Later','plain'),`Set ${data.set+1}`);
  else if(f.phase==='done'){
  const day=Math.floor(data.set/SETS_PER_DAY),last=data.set%SETS_PER_DAY===SETS_PER_DAY-1;
- stage('Set complete.',score,last?`<button class="primary" data-exam="day-${day}">Day ${day+1} test →</button>`+button('next-day',day<DAY_COUNT-1?'Go to the next day':'Back to your days','plain'):button('next','Next set →')+button('home','Take a break','plain'),`Set ${data.set+1} · 50 words`);
+ stage('Set complete.',score,last?`<button class="primary" data-exam="day-${day}">Day ${day+1} challenge →</button>`+button('next-day','Go to the next day','plain'):button('next','Next set →')+button('home','Take a break','plain'),`Set ${data.set+1} · 50 words`);
  }
 }
 function study(){
@@ -124,20 +157,21 @@ function renderList(){const q=search.trim().toLocaleLowerCase(),matches=searchCa
 function render(focus){
  unmount();unmount=()=>{};answerAudio.stop();dictation.cancel();document.body.dataset.view=view;
  if(view==='study'&&!data.activeExam)data.day=Math.floor(data.set/SETS_PER_DAY);
- document.querySelector('#total-progress').textContent=`Day ${data.day+1} · ${practiced(data.day)} / ${WORDS_PER_DAY} learned`;
+ document.querySelector('#total-progress').textContent=`Day ${data.day+1} · ${data.day>=10?'Recall':`${practiced(data.day)} / ${WORDS_PER_DAY} practiced`}`;
  if(view==='home')home();else study();
  const searchButton=document.querySelector('#browse');searchButton.disabled=!canSearch();
  searchButton.title=searchButton.disabled?'Search is available after checking or revealing the answer':'';
  if(searchButton.disabled&&searchDialog.open)searchDialog.close();
  const fallback=view==='home'?'.day-heading .primary':'#answer, [data-action="continue"], .stage .primary, .choice:not(:disabled)';
- (app.querySelector(focus||fallback)||app.querySelector(fallback))?.focus();
+ if(focus!==false)(app.querySelector(focus||fallback)||app.querySelector(fallback))?.focus({preventScroll:view==='home'});
 }
-function openSet(set){data.set=set;data.day=Math.floor(set/SETS_PER_DAY);data.activeExam=null;if(!data.flows[set])data.flows[set]=createFlow();view='study';save();render();}
+function openSet(set){roadmapSelection=null;data.set=set;data.day=Math.floor(set/SETS_PER_DAY);data.activeExam=null;if(!data.flows[set])data.flows[set]=createFlow();view='study';save();render();}
 function openExam(key,restart=false){
+ roadmapSelection=null;
  const [type,d]=key.split('-'),day=Number(d);if(!['day','review'].includes(type)||!Number.isInteger(day)||day<0||day>=DAY_COUNT)return;
  if(restart&&data.exams[key])data.exams[key]={...data.exams[key],test:restartExamTest(data.exams[key].test)};
- else if(!data.exams[key]||data.exams[key].test.done)data.exams[key]={type,day,test:createTest(type==='review'?'context':'typed',examIds(deck,day))};
- data.activeExam=key;view='study';save();render('#answer');
+ else if(!data.exams[key]||data.exams[key].test.done)data.exams[key]={type,day,test:createPracticeTest(type==='review'?'context':'typed',examIds(deck,day))};
+ data.activeExam=key;data.day=day;view='study';save();render('#answer');
 }
 function submit(response){
  const t=activeTest();if(t.done||t.feedback)return;
@@ -150,7 +184,7 @@ function submit(response){
 }
 function act(action){
  let justCompleted=false;
- if(action==='home'){view='home';save();render();return;}
+ if(action==='home'){roadmapSelection=null;view='home';save();render();return;}
  if(view!=='study')return;
  if(action==='answer-sound'){data.answerSound=data.answerSound===false;save();if(!data.answerSound)answerAudio.stop();const b=app.querySelector('[data-action="answer-sound"]');b.textContent=`Sound ${data.answerSound?'on':'off'}`;b.setAttribute('aria-pressed',String(data.answerSound));return;}
  if(['restart-exam','cancel-restart','confirm-restart'].includes(action)){
@@ -163,7 +197,7 @@ function act(action){
  }
  if(action==='notes'){studyCard?.openNotes();return;}
  if(action==='next'){openSet(Math.min(29,data.set+1));return;}
- if(action==='next-day'){data.day=Math.min(DAY_COUNT-1,Math.floor(data.set/SETS_PER_DAY)+1);view='home';save();render();return;}
+ if(action==='next-day'){data.day=Math.min(DAY_COUNT-1,data.day+1);view='home';save();render();return;}
  if(action==='dictate'){const b=app.querySelector('[data-action="dictate"]');if(b?.dataset.listening==='true')dictation.stop();else{answerAudio.stop();dictation.start();}return;}
  if(action==='skip'){submit('');return;}
  if(action==='continue'){
@@ -174,17 +208,23 @@ function act(action){
  if(justCompleted)completionFeedback.celebrate(app);
 }
 function speak(text){answerAudio.stop();dictation.cancel();const mic=app.querySelector('[data-action="dictate"]');if(mic){mic.dataset.listening='false';mic.setAttribute('aria-pressed','false');mic.dataset.state='cancelled';mic.setAttribute('aria-label','Dictate answer');}voice.speak(text,'es-ES','Spanish',({message})=>{const s=document.querySelector('#audio-status');if(s)s.textContent=message||'';});}
-document.querySelector('#home').onclick=()=>{if(deck){view='home';render();}};
+document.querySelector('#home').onclick=()=>{if(deck){roadmapSelection=null;view='home';render();}};
 document.querySelector('#browse').onclick=()=>{if(deck)browse();};
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!deck)return;
- if(b.dataset.day!==undefined){data.day=Number(b.dataset.day);save();render(`[data-day="${data.day}"]`);}
+ if(b.dataset.node){inspectLesson(b.dataset.node);return;}
+ if(b.hasAttribute('data-close-lesson')){closeLessonDetails();return;}
+ if(b.hasAttribute('data-jump-current')){jumpToCurrentLesson();return;}
+ if(b.dataset.day!==undefined){roadmapSelection=null;data.day=Number(b.dataset.day);save();render(`[data-day="${data.day}"]`);}
  else if(b.dataset.set!==undefined)openSet(Number(b.dataset.set));
  else if(b.dataset.exam)openExam(b.dataset.exam);
  else if(b.dataset.choice!==undefined)submit(b.dataset.choice);
  else if(b.dataset.accent){const input=app.querySelector('#answer');input.setRangeText(b.dataset.accent,input.selectionStart,input.selectionEnd,'end');input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}
  else if(b.dataset.speak)speak(b.dataset.speak);
  else if(b.dataset.action)act(b.dataset.action);
+});
+document.addEventListener('click',e=>{
+ if(view==='home'&&roadmapSelection&&!e.target.closest('.lesson-detail-anchor,[data-node]')&&!document.querySelector('dialog[open]'))closeLessonDetails(false);
 });
 app.addEventListener('pointerover',e=>{const w=e.target.closest('.quick-word');if(w&&!w.contains(e.relatedTarget))w.classList.remove('tip-dismissed');});
 app.addEventListener('focusin',e=>e.target.closest('.quick-word')?.classList.remove('tip-dismissed'));
@@ -201,6 +241,7 @@ document.addEventListener('keydown',e=>{
  if(e.repeat&&['Enter',' '].includes(e.key)&&e.target.closest('button,input,summary')){e.preventDefault();return;}
  const overlay=Boolean(document.querySelector('dialog[open],#chunk-help:popover-open'));
  if(e.key==='Escape'&&!overlay){
+  if(view==='home'&&roadmapSelection){e.preventDefault();closeLessonDetails();return;}
   if(app.querySelector('.restart-control[data-confirm-exam]')){e.preventDefault();act('cancel-restart');return;}
   app.querySelectorAll('.quick-word').forEach(w=>w.classList.add('tip-dismissed'));
   if(app.querySelector('[data-action="dictate"][aria-pressed="true"]')){dictation.cancel();app.querySelector('#answer')?.focus();e.preventDefault();return;}
@@ -240,7 +281,7 @@ try{
   initialAccount:()=>createCourseProgress(deck),autoLink:true,offerGuestOnSignIn:true,
   onProgressChoice:()=>{const dialog=document.querySelector('#course-account');if(!dialog.open)dialog.showModal();},remoteFactory:lemmaRemote,
   validate:p=>validProgress(p,deck),describe:p=>`day ${(p?.day||0)+1}, set ${(p?.set||0)+1}, card ${(p?.flows?.[p?.set]?.batch||0)*10+(p?.flows?.[p?.set]?.index||0)+1} · ${Object.values(p?.practiced||{}).reduce((sum,n)=>sum+n,0)} words practiced`,
-  apply:p=>{dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);setCourseExampleSeed(data.exampleSeed);view='study';render();},
+  apply:p=>{dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
   onStorageError:()=>{warning.hidden=false;warning.textContent='Account progress could not be saved. Open Account for details.';}
  });
  account.mount();account.start();

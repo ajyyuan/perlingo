@@ -1,7 +1,7 @@
-import {DAY_COUNT,WORDS_PER_DAY} from './schedule.js';
+import {DAY_COUNT,WORDS_PER_DAY,blockForDay} from './schedule.js';
 import {createTest,validTest} from './assessment.js';
 // Day membership is always defined by the unchanged course order, never saved IDs.
-export function examIds(deck,day){return deck.slice(day*WORDS_PER_DAY,(day+1)*WORDS_PER_DAY).map(c=>c.id);}
+export function examIds(deck,day){return deck.slice(blockForDay(day)*WORDS_PER_DAY,(blockForDay(day)+1)*WORDS_PER_DAY).map(c=>c.id);}
 export function restoreExams(raw,deck){
  const exams={},previousContext={...(raw?.previousContext||{})};
  for(const [key,ex] of Object.entries(raw?.exams||{})){
@@ -21,7 +21,7 @@ export function restoreExams(raw,deck){
 export function restartExamTest(test,random=Math.random){
  const attempted=Math.min(test.queue.length,test.index+(test.feedback?1:0));
  const substantial=attempted*3>=test.queue.length;
- const fresh=createTest(test.kind,test.ids,random);
+ const fresh={...createTest(test.kind,test.ids,random),rules:test.rules};
  if(test.pass===1&&test.round===1&&!substantial&&!test.done)return fresh;
  return {...fresh,pass:test.pass+((substantial||test.mode==='repair'||test.done)?1:0),round:test.round+1,
   failures:{...test.failures},firstCorrect:test.firstCorrect,
