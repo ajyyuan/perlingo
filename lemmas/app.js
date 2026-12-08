@@ -1,3 +1,4 @@
+import {createStopwatch,lessonTimeKey,lessonIsRunning,formatElapsed} from './stopwatch.js';
 import {pathSnapshot,pathChange,animatePathProgress} from './path-progress.js';
 import {completionSummary,renderCompletion} from './completion-screen.js';
 import {renderRoadmap,roadmapModel,currentLesson} from './roadmap.js';
@@ -43,6 +44,18 @@ let account=null;
 let retryForms;
 let deck,byId,notes,concepts,data,view='home',search='',unmount=()=>{},studyCard=null;
 const save=()=>{if(account?.save(data))return;try{localStorage.setItem(KEY,JSON.stringify(data));}catch{warning.hidden=false;warning.textContent='Progress could not be saved. Keep this tab open to continue.';}};
+const stopwatch=createStopwatch();
+function pauseStopwatch(){if(stopwatch.stop()===data)save();}
+function updateStopwatch(){
+ if(!document.hidden&&lessonIsRunning(data,view))stopwatch.start(data,lessonTimeKey(data));
+ else pauseStopwatch();
+ const el=app.querySelector('[data-stopwatch]');if(el)el.textContent=formatElapsed(stopwatch.elapsed());
+}
+setInterval(updateStopwatch,1000);
+setInterval(()=>{if(stopwatch.checkpoint()===data&&data)save();},15000);
+document.addEventListener('visibilitychange',()=>document.hidden?pauseStopwatch():updateStopwatch());
+window.addEventListener('pagehide',pauseStopwatch);
+window.addEventListener('pageshow',updateStopwatch);
 const flow=()=>data.flows[data.set];
 const dayCards=d=>deck.slice(blockForDay(d)*WORDS_PER_DAY,(blockForDay(d)+1)*WORDS_PER_DAY);
 const setCount=d=>setsForDay(d).map(s=>data.flows[s]?.phase==='done').filter(Boolean).length;
@@ -50,7 +63,7 @@ const practiced=d=>setsForDay(d).map(s=>data.practiced[s]||0).reduce((a,b)=>a+b,
 const activeTest=()=>data.activeExam?data.exams[data.activeExam].test:flow().test;
 const button=(action,label,cls='primary')=>`<button class="${cls}" data-action="${action}">${label}</button>`;
 const listen=c=>`<button class="listen" data-speak="${esc(c.lemma)}" aria-label="Listen to ${esc(c.lemma)}">${speaker}</button>`;
-function head(label,count,badge='Learn'){return `<div class="study-head"><div class="study-label"><span class="phase-badge ${badge==='Learn'?'phase-new':'phase-review'}">${badge}</span><span class="eyebrow">${label}</span></div><span class="counter">${count}</span></div>`;}
+function head(label,count,badge='Learn'){return `<div class="study-head"><div class="study-label"><span class="phase-badge ${badge==='Learn'?'phase-new':'phase-review'}">${badge}</span><span class="eyebrow">${label}</span></div><span class="study-metrics"><span class="counter">${count}</span>${lessonIsRunning(data,view)?'<span class="lesson-stopwatch" data-stopwatch role="timer" aria-label="Lesson elapsed time" aria-live="off">'+formatElapsed(data.lessonTimes?.[lessonTimeKey(data)]||0)+'</span>':''}</span></div>`;}
 function stage(title,copy,actions,label='Your progress'){
  app.innerHTML=`<section class="concept stage">${head(label,'',title.includes('complete')||title==='Ten checked.'?'Complete':'Next')}<div class="concept-body"><h1>${title}</h1><p class="muted">${copy}</p><div class="stage-actions">${actions}</div></div></section>`;
 }
@@ -166,10 +179,12 @@ function canSearch(){return searchAllowed(view,data.activeExam||['choice','test'
 function browse(){if(!canSearch())return;searchAnchor=document.activeElement;dictation.cancel();completionFeedback.stop();answerAudio.stop();searchDialog.querySelector('#search').value=search;renderList();searchDialog.showModal();searchDialog.querySelector('#search').focus();}
 function renderList(){const q=search.trim().toLocaleLowerCase(),matches=searchCards(deck,q);searchDialog.querySelector('#matches').textContent=`${matches.length} cards${matches.length>100?' · Showing first 100':''}`;searchDialog.querySelector('#list').innerHTML=matches.slice(0,100).map((c,i)=>`<a id="search-result-${i}" role="option" tabindex="-1" class="search-row" data-lemma-card="${esc(c.id)}" href="${esc(exampleNoteHref(c.id,{set:Math.ceil(c.rank/50)}))}"><span lang="es">${highlightMatch(c.lemma,q)}<small>${esc(c.partOfSpeech)}</small></span><span>${highlightMatch(c.meaning,q)}</span></a>`).join('');selectSearchRow(searchDialog.querySelector('.search-row'));searchDialog.querySelector('#list').scrollTop=0;}
 function render(focus){
+ pauseStopwatch();
  unmount();unmount=()=>{};completionFeedback.stop();answerAudio.stop();dictation.cancel();document.body.dataset.view=view;
  if(view==='study'&&!data.activeExam)data.day=Math.floor(data.set/SETS_PER_DAY);
  document.querySelector('#total-progress').textContent=`Day ${data.day+1} · ${data.day>=10?'Recall':`${practiced(data.day)} / ${WORDS_PER_DAY} practiced`}`;
  if(view==='home')home();else study();
+ updateStopwatch();
  syncSoundControls();
  document.querySelector('#reward-sound').hidden=Boolean(app.querySelector('[data-action="answer-sound"]'));
  const searchButton=document.querySelector('#browse');searchButton.disabled=!canSearch();
@@ -180,8 +195,9 @@ function render(focus){
 }
 function openSet(set,advance=false){roadmapSelection=null;data.set=set;data.day=Math.floor(set/SETS_PER_DAY);data.activeExam=null;if(!data.flows[set])data.flows[set]=createFlow();if(advance){const f=data.flows[set];data.flows[set]=transition(f,f.phase==='complete'?'forward':'start-test',idsForSet(deck,set));}view='study';save();render();}
 function openExam(key,restart=false){
- roadmapSelection=null;
+ pauseStopwatch();roadmapSelection=null;
  const [type,d]=key.split('-'),day=Number(d);if(!['day','review'].includes(type)||!Number.isInteger(day)||day<0||day>=DAY_COUNT)return;
+ if(restart||!data.exams[key]||data.exams[key].test.done){if(data.lessonTimes)delete data.lessonTimes[key];}
  if(restart&&data.exams[key])data.exams[key]={...data.exams[key],test:restartExamTest(data.exams[key].test)};
  else if(!data.exams[key]||data.exams[key].test.done)data.exams[key]={type,day,test:createPracticeTest(type==='review'?'context':'typed',examIds(deck,day))};
  data.activeExam=key;data.day=day;view='study';save();render('#answer');
@@ -297,7 +313,7 @@ try{
   initialAccount:()=>createCourseProgress(deck),autoLink:true,offerGuestOnSignIn:true,
   onProgressChoice:()=>{const dialog=document.querySelector('#course-account');if(!dialog.open)dialog.showModal();},remoteFactory:lemmaRemote,
   validate:p=>validProgress(p,deck),describe:p=>`day ${(p?.day||0)+1}, set ${(p?.set||0)+1}, card ${(p?.flows?.[p?.set]?.batch||0)*10+(p?.flows?.[p?.set]?.index||0)+1} · ${Object.values(p?.practiced||{}).reduce((sum,n)=>sum+n,0)} words practiced`,
-  apply:p=>{dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;pendingPathChange=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
+  apply:p=>{stopwatch.discard();dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;pendingPathChange=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
   onStorageError:()=>{warning.hidden=false;warning.textContent='Account progress could not be saved. Open Account for details.';}
  });
  account.mount();account.start();
@@ -312,7 +328,7 @@ accountDialog.querySelector('[data-reset-course]').onclick=async()=>{
  if(!confirm('Reset all Lemmas progress and test results? You will stay signed in. This cannot be undone here.'))return;
  const status=accountDialog.querySelector('[data-reset-status]');
  try{const fresh=createCourseProgress(deck);
-  if(!await account.reset(fresh)){localStorage.setItem(KEY+':recovery',JSON.stringify(data));localStorage.setItem(KEY,JSON.stringify(fresh));data=fresh;setCourseExampleSeed(data.exampleSeed);view='study';render();}
+  if(!await account.reset(fresh)){localStorage.setItem(KEY+':recovery',JSON.stringify(data));localStorage.setItem(KEY,JSON.stringify(fresh));stopwatch.discard();data=fresh;setCourseExampleSeed(data.exampleSeed);view='study';render();}
   status.textContent='Course reset. Account sync status is shown above.';
  }catch(error){status.textContent=error.message;}
 };

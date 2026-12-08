@@ -1,3 +1,5 @@
+Lesson stopwatches are implemented and approved for commit: quiet elapsed time beside lesson progress, paused off-lesson or in hidden tabs, retained across reloads, and shown on completion. [Behavior and testing](docs/lesson-stopwatch.md). Unpublished.
+
 F4 + F6 reward choreography and melodies are approved and committed as `88209db904`. F5 verification and fixes are approved for commit: restored results retain their medal styling, and hidden tabs cannot trigger a delayed reward/card opening. [Checks and preview](docs/f5-verification.md).
 
 F1 (`699d1dff32`), F2 (`0e078a7542`) and F3 (`f832c9b5d1`) are committed. The F series is complete and approved. Timed sessions/further gamification remain unspecified future ideas; SRS/content remains paused. [Task list](docs/roadmap.md). No push or publication.

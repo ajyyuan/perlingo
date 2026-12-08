@@ -1,3 +1,4 @@
+import {lessonTimeKey} from './stopwatch.js';
 import {createCompletionFeedback} from './completion-feedback.js';
 import {completionSummary,renderCompletion} from './completion-screen.js';
 import {renderRoadmap} from './roadmap.js';
@@ -24,6 +25,7 @@ function show(celebrate=false){
  const before=pathSnapshot(data);
  if(selected==='day')data.exams['day-0'].test=done('typed',examIds(deck,0));
  else{data.flows[0].phase=selected==='batch'?'complete':selected==='ready'?'set-ready':'done';data.flows[0].test=done(selected==='set'?'choice':'typed',data.flows[0].test.ids);}
+ data.lessonTimes={[lessonTimeKey(data)]:selected==='day'?742000:222000};
  change=pathChange(before,data);
  host.innerHTML=renderCompletion(completionSummary(data),'<button class="primary" data-return>Continue →</button>');
  if(celebrate)sound.celebrate(host,selected==='ready'?'batch':selected,{reducedMotion:document.querySelector('#reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches});

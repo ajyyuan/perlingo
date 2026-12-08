@@ -1,3 +1,7 @@
+# Completed — simple lesson stopwatches
+
+User selected elapsed-time stopwatches instead of session goals/appointments. Implemented and approved for commit; see [behavior and testing](lesson-stopwatch.md). No next implementation task selected. F series remains complete. Appointments, countdowns and other commitment systems remain future ideas; SRS/content stays paused.
+
 # F series — rewarding lesson experience
 
 F1 is committed as `699d1dff32`. F2 is committed as `0e078a7542`. F3 is committed as `f832c9b5d1`. F4 and F6 are approved and committed together as `88209db904`. F5 verification and its two fixes are complete and approved for commit on December 7, 2026. The F series is complete. The interactive roadmap and highlight cleanup are committed. Full-pass and recognition mechanics remain in place.

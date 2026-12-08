@@ -1,3 +1,4 @@
+import {restoreLessonTimes} from './stopwatch.js';
 import {DAY_COUNT,SETS_PER_DAY,SCHEDULE_VERSION} from './schedule.js';
 import {validExampleSeed,newExampleSeed} from './example-seed.js';
 import {restore} from './session.js';
@@ -10,6 +11,7 @@ export function restoreProgress(raw,deck){
  Object.assign(data,restoreExams(raw,deck));
  data.activeExam=data.exams[raw?.activeExam]?raw.activeExam:null;
  if(!data.flows[data.set])data.flows[data.set]=createFlow();
+ if(raw?.lessonTimes!==undefined)data.lessonTimes=restoreLessonTimes(raw.lessonTimes);
  return data;
 }
 export function validProgress(p,deck){

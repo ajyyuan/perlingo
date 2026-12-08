@@ -46,3 +46,5 @@
 [data-reward="day"] .day-crown{display:block;position:absolute;top:0;left:calc(50% - 14px);width:28px;font-size:30px;line-height:30px;color:#d5a839}
 [data-reward="day"] .day-glint{display:block;position:absolute;left:calc(50% - 6px);top:calc(50% - 10px);font-size:18px;color:#d5a839;opacity:0;pointer-events:none;font-style:normal}
 @media(max-width:600px){[data-reward="day"] .day-laurels{height:160px}}
+
+.completion-time{margin:14px 0 0;color:#728076;font-size:13px;font-variant-numeric:tabular-nums}.completion-time span{margin-left:4px}
