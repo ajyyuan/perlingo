@@ -1,3 +1,4 @@
+import {createLessonReviewMotion} from './lesson-review-motion.js';
 import {translationMarkup,bindTranslationToggle} from './sentence-translation.js';
 import {exampleMarkup,sentenceAudio} from './sentence-help.js';
 import {esc,mountNote} from './note-view.js';
@@ -19,21 +20,23 @@ export function mountStudyCard(root,note,concepts,{voice,speak,heading,index,ref
  function openNotes(){anchor=document.activeElement;stop();removeNotes();removeNotes=mountNote(dialog.querySelector('.study-note-content'),note,concepts,{voice,heading:true,supplemental:true,overlayRoot:dialog});closing=false;dialog.classList.remove('closing');dialog.showModal();dialog.querySelector('.study-note-content').scrollTop=0;}
  function closeNotes(){
   if(closing||!dialog.open)return;closing=true;stop();
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){dialog.close();return;}
-  dialog.classList.add('closing');
-  const animation=dialog.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(8px)'}],{duration:160,easing:'ease-in',fill:'forwards'});
-  animation.finished.then(()=>{if(dialog.isConnected&&dialog.open)dialog.close();animation.cancel();},()=>{});
+  dialog.close();
  }
  dialog.querySelector('.notes-close').onclick=closeNotes;
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeNotes();},{signal});
  dialog.addEventListener('close',()=>{removeNotes();removeNotes=()=>{};anchor?.isConnected&&anchor.focus({preventScroll:true});},{signal});
  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeNotes();},{signal});
+ const exampleMotion=createLessonReviewMotion();
+ let exampleShown=false;
  function showTenseExample(group){
   const uses=root.querySelector('.lesson-uses');
+  exampleMotion.stop();const outgoing=exampleShown?uses.querySelector('.use-example,.use-tip')?.cloneNode(true):null;
   uses.innerHTML='<h2>Uses'+(group.register?' · '+esc(group.register):'')+'</h2>'+  (group.text?`<div class="use-example"><p>${exampleMarkup(group)}${sentenceAudio(group.text)}</p>${translationMarkup(group.translation)}</div>`:`<p class="use-tip">${esc(group.notice||group.exampleNotice||'')}</p>`);
+  if(outgoing){const incoming=uses.querySelector('.use-example,.use-tip');const stage=document.createElement('div');stage.className='course-example-motion';incoming.replaceWith(stage);stage.append(outgoing,incoming);exampleMotion.transition(stage,outgoing,incoming,{kind:'example'});}
+  exampleShown=true;
  }
  const removeForms=hasForms?mountForms(root.querySelector('.shared-forms'),note,{voice,onExample:showTenseExample,cardNavigation:!reference,showHeading:true}):()=>{};
  const removeTranslation=bindTranslationToggle(root);
  const stopPreload=voice.watchCard?.(root)||(()=>{});
- return {openNotes,destroy(){removeTranslation();stopPreload();abort.abort();removeForms();removeNotes();dialog.remove();stop();}};
+ return {openNotes,destroy(){exampleMotion.destroy();removeTranslation();stopPreload();abort.abort();removeForms();removeNotes();dialog.remove();stop();}};
 }

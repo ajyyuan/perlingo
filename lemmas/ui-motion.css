@@ -1,0 +1,44 @@
+/* Shared motion language. Keep geometry still; animate only deliberate changes. */
+.lemma-study-page{--motion-ease:cubic-bezier(.22,1,.36,1)}
+.lemma-study-page :where(button,a,input,summary){transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,opacity 160ms ease}
+.lemma-study-page .answer-line{transition:border-color 180ms ease}
+.lemma-study-page :is(.choice,.primary,.secondary){transition:color 160ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms var(--motion-ease)}
+.lemma-study-page :is(.choice,.primary,.secondary):active:not(:disabled){transform:translateY(1px)}
+.lemma-study-page :is(.va-row,.va-chart){transition:background-color 180ms ease,color 180ms ease}
+.lemma-study-page .lesson-popover{animation-duration:260ms;animation-timing-function:var(--motion-ease)}
+/* Discrete transitions keep native dialogs in the top layer during their exit.
+   Older engines retain the normal immediate native open/close behavior. */
+@supports (transition-behavior:allow-discrete){
+ .lemma-study-page dialog{opacity:0;transform:translateY(8px);transition:opacity 180ms ease,transform 240ms var(--motion-ease),display 240ms allow-discrete,overlay 240ms allow-discrete}
+ .lemma-study-page dialog[open]{opacity:1;transform:translateY(0);animation:none}
+ .lemma-study-page dialog::backdrop{opacity:0;animation:none;transition:opacity 180ms ease,display 240ms allow-discrete,overlay 240ms allow-discrete}
+ .lemma-study-page dialog[open]::backdrop{opacity:1}
+ @starting-style{
+  .lemma-study-page dialog[open]{opacity:0;transform:translateY(8px)}
+  .lemma-study-page dialog[open]::backdrop{opacity:0}
+ }
+}
+@supports (interpolate-size:allow-keywords){
+ .lemma-study-page details:not(.verb-accordion details)::details-content{interpolate-size:allow-keywords;height:0;opacity:0;overflow:clip;transition:height 220ms var(--motion-ease),opacity 180ms ease,content-visibility 220ms allow-discrete}
+ .lemma-study-page details:not(.verb-accordion details)[open]::details-content{height:auto;opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .lemma-study-page *, .lemma-study-page *::before,.lemma-study-page *::after,.lemma-study-page dialog::backdrop,.lemma-study-page details::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@supports (transition-behavior:allow-discrete){
+ .lemma-study-page [popover]{opacity:0;translate:0 4px;transition:opacity 160ms ease,translate 200ms var(--motion-ease),display 200ms allow-discrete,overlay 200ms allow-discrete}
+ .lemma-study-page [popover]:popover-open{opacity:1;translate:0 0}
+ @starting-style{.lemma-study-page [popover]:popover-open{opacity:0;translate:0 4px}}
+}
+/* Departure copies are isolated from destination layout and ancestor selectors. */
+.course-departure{position:fixed;pointer-events:none;overflow:clip;z-index:2;contain:layout paint}
+.course-departure .course-outgoing{pointer-events:none}
+/* Transform-only travel must not create a transient horizontal page scrollbar. */
+.lemma-study-page{overflow-x:clip}
+.lemma-study-page .sample-correct{background:#e6f0e6;border-radius:8px}
+.lemma-study-page .sample-correction{background:#faf0e9;border-radius:8px}
+.lemma-study-page .sentence-translation{transform-origin:top left;transform:translateY(0) scaleY(1);transition:grid-template-rows 420ms cubic-bezier(.22,1,.36,1),opacity 280ms ease,transform 420ms cubic-bezier(.22,1,.36,1),visibility 420ms}
+.lemma-study-page .sentence-translation[data-shown=false]{transform:translateY(-9px) scaleY(.8)}
+@media(prefers-reduced-motion:reduce){.lemma-study-page .sentence-translation{transition:none;transform:none}}
+
+.course-example-motion{display:grid;overflow:clip;align-items:start}.course-example-motion>*{grid-area:1/1;min-width:0}

@@ -1,3 +1,4 @@
+import {removeAfterExit} from './ui-motion.js';
 import {esc} from './html.js';
 import {verbGuide} from './verb-guide.js';
 
@@ -66,6 +67,6 @@ export function openVerbGuide(note){
  });
  dialog.querySelector('[data-rare]').addEventListener('change',render);
  dialog.querySelector('.vg-close').addEventListener('click',()=>dialog.close());
- dialog.addEventListener('close',()=>{dialog.remove();if(anchor?.isConnected)anchor.focus();},{once:true});
+ dialog.addEventListener('close',()=>{removeAfterExit(dialog);if(anchor?.isConnected)anchor.focus();},{once:true});
  dialog.showModal();
 }

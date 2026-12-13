@@ -1,3 +1,4 @@
+import {removeAfterExit} from './ui-motion.js';
 import {bindSentenceInteractions} from './sentence-interactions.js';
 import {mountStudyCard} from './study-card.js';
 import {keyboardCommand} from './keyboard.js';
@@ -25,7 +26,7 @@ export function bindCardPreview({notes,concepts,voice,onOpen=()=>{}}){
   document.body.append(dialog);
   const card=mountStudyCard(dialog.querySelector('.preview-content'),note,concepts,{voice,heading:'',index:0,reference:true});
   bindLookupAudioShortcuts(dialog);
-  dialog.querySelector('.preview-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{card.destroy();dialog.remove();if(anchor?.isConnected)anchor.focus({preventScroll:true});},{once:true});
+  dialog.querySelector('.preview-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{voice.stop();removeAfterExit(dialog,()=>card.destroy());if(anchor?.isConnected)anchor.focus({preventScroll:true});},{once:true});
   dialog.addEventListener('click',event=>{const b=event.target.closest('[data-speak]');if(b&&!b.closest('.word-note'))voice.speak(b.dataset.speak,'es-ES','Spanish',()=>{});if(event.target.closest('[data-action="notes"]'))card.openNotes();});
   dialog.showModal();dialog.querySelector('.preview-close').focus();
  });
