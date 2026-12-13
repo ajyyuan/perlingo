@@ -35,10 +35,10 @@ test('choice options use the reviewed card and keep four distinct meanings',()=>
  const c={id:'corpes:el:T',meaning:'the'};
  const options=optionsFor(c,()=>0.5);assert.equal(options.length,4);assert.equal(new Set(options.map(normalize)).size,4);assert.equal(options.filter(v=>v==='the').length,1);
 });
-test('day samples have exactly five unique cards from each of the three sets and stay in their day',()=>{
- for(let day=0;day<20;day++){
-  const sample=sampleDay(deck,day);assert.equal(new Set(sample).size,15);
-  for(let set=0;set<3;set++)assert.equal(sample.filter(id=>deck.slice(blockForDay(day)*150+set*50,blockForDay(day)*150+set*50+50).some(c=>c.id===id)).length,5);
+test('day samples have exactly five unique cards from the fifty-word set and stay in their day',()=>{
+ for(let day=0;day<30;day++){
+  const sample=sampleDay(deck,day);assert.equal(new Set(sample).size,5);
+  for(let set=0;set<1;set++)assert.equal(sample.filter(id=>deck.slice(blockForDay(day)*50+set*50,blockForDay(day)*50+set*50+50).some(c=>c.id===id)).length,5);
  }
 });
 test('restore preserves checked answers and rejects incomplete, wrong-kind, or cross-set tests',()=>{

@@ -76,10 +76,11 @@ test('all simple reference forms match frozen tagged source slots and older snap
  const restart=read('data/spanish-lemmas/restart-pass-audit.json').files;
  const visual=read('data/spanish-lemmas/visual-roadmap-audit.json').files;
  const program=read('data/spanish-lemmas/twenty-day-program-audit.json').files;
+ const retention=read('data/spanish-lemmas/thirty-day-retention-audit.json').files;
  const stopwatch=read('data/spanish-lemmas/lesson-stopwatch-audit.json').files;
  const choices=read('data/spanish-lemmas/choice-audit-2026-11-06.json').files;
  for(const [file,hash]of Object.entries(audit.unchanged.assessment)){
-  const chain=[schedule,recall,retries,restart,choices,program,visual,stopwatch].map(a=>a[file]).filter(Boolean);
+  const chain=[schedule,recall,retries,restart,choices,program,visual,stopwatch,retention].map(a=>a[file]).filter(Boolean);
   const current=chain[0]?.beforeSha256??digest(file);
   for(let i=0;i<chain.length;i++)assert.equal(chain[i+1]?.beforeSha256??digest(file),chain[i].afterSha256,file);
   if(file==='lemmas/progress.js'){const seedAudit=read('data/spanish-lemmas/tense-examples/course-seed-audit.json');assert.equal(seedAudit.beforeSha256,hash);assert.equal(current,seedAudit.afterSha256);}

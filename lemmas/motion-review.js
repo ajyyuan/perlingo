@@ -1,3 +1,4 @@
+import {mountControlReview} from './control-review.js';
 import {mountLessonDetailReview} from './lesson-detail-review.js';
 import {createAnswerFeedback} from '../src/answer-feedback.js';
 import {createRewardSound} from './reward-sound.js';
@@ -27,12 +28,12 @@ const cases=[
  ['stage','Lessons','Lesson stage change','Continue hands learning over to recall with an upward lift and soft landing. Then try Start recall for a full-card upward entrance with the warmer Felt sound. Choose a sound button to replay. Sound remains undecided; review-only.'],
  ['correct','Lessons','Correct answer','Answer pulse and staged feedback entrance, with the original rising two-note app sound. Check the sample or press Replay; the sample omits spoken pronunciation.'],
  ['incorrect','Lessons','Revealed / incorrect answer','Correction nudge and staged feedback entrance, with the original falling two-note app sound. Reveal the correction or press Replay; the sample omits spoken pronunciation.'],
- ['example','Lessons','Change usage example','Change the example beneath a stationary word heading; the old example lifts out as the new sentence and translation arrive together. Try both directions. Silent for now. Review-only.'],
- ['translation','Lessons','Hide / show translation','Use the eye on the real card to fold the translation away and unfold it again. Replay resets to visible and hides it. Silent for now. Review-only.'],
+ ['example','Lessons','Change usage example','Change the example beneath a stationary word heading; the old example lifts out as the new sentence and translation arrive together. Try both directions. Tap sound. Review-only.'],
+ ['translation','Lessons','Hide / show translation','Use the eye on the real card to fold the translation away and unfold it again. Replay resets to visible and hides it. Tap sound. Review-only.'],
  ['node','Roadmap','Open / close lesson details','Click a node to hear the original lesson-card tap, or press Replay. Anchored scale/lift entrance and contracting exit; closing is silent. Close with ×, Escape or the selected node.'],
- ['controls','Controls','Hover / press / focus','Hover, press and Tab through these real controls. Colors ease over 160–180ms; primary/choice presses move 1px.'],
- ['road-controls','Controls','Roadmap buttons','Hover and press the node, day and Continue controls. Uses the existing 200ms roadmap easing.'],
- ['disclosure','Controls','Expand / collapse details','Click the disclosure in both directions. Uses intrinsic-height transitions where supported.'],
+ ['controls','Controls','Hover / press / focus','Press and release the controls: the whole button compresses and springs back. Hover and keyboard focus stay silent. With the selected Tap sound. Review-only.'],
+ ['road-controls','Controls','Roadmap buttons','Press the lesson nodes, Jump to current lesson and next-day controls. Springs preserve their anchored positions; selection is only a sample. With the selected Tap sound. Review-only.'],
+ ['disclosure','Controls','Expand / collapse details','Open and close Usage notes: the space unfolds with the content and the selected Tap sound. Try rapid toggles, keyboard activation and Replay. Review-only.'],
  ['popover','Overlays','Explanation popover','Open, then click outside or press Escape. 160ms fade + 200ms, 4px movement.'],
  ...['Search','Keyboard help','Account','Pronunciation','Grammar','More info','Course lookup','Verb guide'].map((name,i)=>['dialog-'+i,'Overlays',name+' dialog','Replay opens a representative native dialog using the shared production CSS. Close it or press Escape to inspect the exit. Content is a sample; no account or audio settings are changed.']),
  ['forms','Forms','Mood accordion','Use Indicative / Subjunctive / Imperative on the real card. Existing 220ms height transition.'],
@@ -68,7 +69,7 @@ function swap(before,after){host.innerHTML=before;const snapshot=viewSnapshot(ho
 function originalSoundControls(){return '<div class="entry-audio"><label><input type="checkbox" data-original-sound '+(entrySoundEnabled?'checked':'')+'> Sound</label><span>Original app sound · Replay to hear</span></div>';}
 function bindOriginalMute(){host.querySelector('[data-original-sound]').onchange=e=>{entrySoundEnabled=e.target.checked;if(!entrySoundEnabled)stopOriginalSounds();};}
 function mountSoundOptions(){
- if(['example','translation'].includes(selected)){host.querySelector('.entry-audio')?.remove();return;}
+ if(['example','translation'].includes(selected)){host.querySelector('.entry-audio span').textContent='Tap · Replay to hear';return;}
  const ids=selected==='enter'?['felt']:['home','day'].includes(selected)?['felt-swoosh','felt']:['word','word-layout','question','stage'].includes(selected)?['light-swoosh','felt-swoosh']:null;
  const choices=ids?ids.map(entrySoundOption):entrySoundOptions;
  const options=document.createElement('div');options.className='entry-sound-options';options.setAttribute('role','group');options.setAttribute('aria-label','Sound options');options.innerHTML=choices.map((p,i)=>`<button class="plain" data-entry-option="${p.id}" aria-pressed="${p.id===entryOption}">${i+1}. ${p.name}</button>`).join('');host.querySelector('.entry-audio').after(options);const description=document.createElement('p');description.className='entry-sound-description';description.textContent=entrySoundOption(entryOption).description;options.after(description);options.onclick=e=>{const b=e.target.closest('[data-entry-option]');if(!b)return;entryOption=b.dataset.entryOption;chosenSounds[selected]=entryOption;entrySound.unlock();runSample(true);};
@@ -138,9 +139,9 @@ async function sample(replay=false){
   bank??=await loadNotes();if(run!==generation)return;
   const sampleHost=document.createElement('div');sampleHost.className='lesson-sample-host';
   host.innerHTML='<div class="entry-audio"><label><input type="checkbox" data-entry-sound '+(entrySoundEnabled?'checked':'')+'> Sound</label><span>Choose a sound to replay</span></div>';mountSoundOptions();host.append(sampleHost);
-  if(host.querySelector('[data-entry-sound]'))host.querySelector('[data-entry-sound]').onchange=e=>{entrySoundEnabled=e.target.checked;if(!entrySoundEnabled)entrySound.stop();};
-  const dispose=mountLessonReview(sampleHost,id,bank,{voice,replay,onMotion:(kind,direction)=>{if(['example','translation'].includes(id))return;entrySound.play({option:kind==='test-start'?'felt':entryOption,timing:lessonReviewTiming(kind),direction,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});}});
-  cleanup=()=>{entrySound.stop();dispose();};return;
+  if(host.querySelector('[data-entry-sound]'))host.querySelector('[data-entry-sound]').onchange=e=>{entrySoundEnabled=e.target.checked;if(!entrySoundEnabled){entrySound.stop();stopOriginalSounds();}};
+  const dispose=mountLessonReview(sampleHost,id,bank,{voice,replay,onMotion:(kind,direction)=>{if(['example','translation'].includes(id)){originalCardSound.play('select');return;}entrySound.play({option:kind==='test-start'?'felt':entryOption,timing:lessonReviewTiming(kind),direction,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});}});
+  cleanup=()=>{entrySound.stop();stopOriginalSounds();dispose();};return;
  }
  if(id==='node'){
   deck??=await fetch('./data/deck.json').then(r=>r.json());if(run!==generation)return;
@@ -149,10 +150,20 @@ async function sample(replay=false){
   const dispose=mountLessonDetailReview(host.querySelector('[data-original-stage]'),data,{replay,onOpen:()=>originalCardSound.play('select')});
   cleanup=()=>{dispose();stopOriginalSounds();};return;
  }
- if(id==='road-controls'){
-  deck??=await fetch('./data/deck.json').then(r=>r.json());if(run!==generation)return;
-  const data=restoreProgress(null,deck);data.flows[0]={...createFlow(),phase:'learn'};
-  host.innerHTML=renderRoadmap(data);host.onclick=e=>{const node=e.target.closest('[data-node]');if(node)host.innerHTML=renderRoadmap(data,{selectedNode:node.dataset.node});if(e.target.closest('[data-close-lesson]')){const panel=host.querySelector('#lesson-detail');if(matchMedia('(prefers-reduced-motion: reduce)').matches)panel?.remove();else panel?.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out'}).finished.then(()=>panel.remove());}};cleanup=()=>{host.onclick=null;};return;
+ if(['controls','road-controls','disclosure'].includes(id)){
+  if(id==='road-controls'){deck??=await fetch('./data/deck.json').then(r=>r.json());if(run!==generation)return;}
+  host.innerHTML='<div class="entry-audio"><label><input type="checkbox" data-control-sound '+(entrySoundEnabled?'checked':'')+'> Sound</label></div><div class="entry-sound-options" role="group" aria-label="Sound options"></div><div class="control-proposal"></div>';
+  const stage=host.querySelector('.control-proposal'),options=host.querySelector('.entry-sound-options');
+  let option='tap';
+  const drawOptions=()=>{options.innerHTML=[['tap','Tap']].map(([value,label])=>`<button class="plain" data-control-option="${value}" aria-pressed="${option===value}">${label}</button>`).join('');};drawOptions();
+  host.querySelector('[data-control-sound]').onchange=e=>{entrySoundEnabled=e.target.checked;if(!entrySoundEnabled){entrySound.stop();stopOriginalSounds();}};
+  if(id==='controls')stage.innerHTML='<div class="demo-actions"><button class="primary">Continue →</button><button class="secondary">Show answer</button><button class="plain">More info</button></div><button class="choice">A · house</button><div class="answer-line"><input class="typed-answer" aria-label="Sample input" placeholder="Click or Tab here"></div>';
+  if(id==='disclosure')stage.innerHTML='<details class="more control-details"><summary>Usage notes</summary><div class="control-fold"><p>Use casa for a house or home.</p><p>Voy a casa. — I am going home.</p></div></details>';
+  if(id==='road-controls'){const data=restoreProgress(null,deck);data.flows[0]={...createFlow(),phase:'learn'};stage.innerHTML=renderRoadmap(data);stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;stage.querySelectorAll('[data-node],[data-day]').forEach(node=>node.setAttribute('aria-pressed',String(node===b)));};}
+  const play=kind=>{if(!entrySoundEnabled)return;if(option==='tap'){originalCardSound.play('select');return;}const duration=kind==='press'?.32:kind==='close'?.32:.48;entrySound.play({option,direction:kind==='close'?-1:1,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,timing:{exit:.1,slideDelay:.015,slide:duration,contentDelay:.02,contentStep:.02,content:.15}});};
+  let dispose=mountControlReview(stage,{disclosure:id==='disclosure',onSound:play,replay});
+  options.onclick=e=>{const b=e.target.closest('[data-control-option]');if(!b)return;chosenSounds[id]=b.dataset.controlOption;entrySound.unlock();runSample(true);};
+  cleanup=()=>{dispose();entrySound.stop();stopOriginalSounds();stage.onclick=null;};return;
  }
  if(id==='correct'||id==='incorrect'){
   bank??=await loadNotes();if(run!==generation)return;
@@ -163,8 +174,6 @@ async function sample(replay=false){
   }});
   cleanup=()=>{dispose();stopOriginalSounds();};return;
  }
- if(id==='disclosure'){host.innerHTML='<details class="more"><summary>Usage notes</summary><p>Use casa for a house or home.</p><p>Voy a casa. — I am going home.</p></details>';return;}
- if(id==='controls'){host.innerHTML='<div class="demo-actions"><button class="primary">Continue →</button><button class="secondary">Show answer</button><button class="plain">More info</button></div><button class="choice">A · house</button><div class="answer-line"><input class="typed-answer" aria-label="Sample input" placeholder="Click or Tab here"></div>';return;}
  if(['path-batch','path-set'].includes(id)){
   deck??=await fetch('./data/deck.json').then(r=>r.json());if(run!==generation)return;
   const data=restoreProgress(null,deck);data.flows[0]={...createFlow(),phase:'learn'};

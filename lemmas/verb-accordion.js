@@ -42,6 +42,7 @@ export function mountVerbAccordion(host,note,{voice,showHeading=false,onExample}
   pendingChart=null;
   if(!zoom)return;
   const old=zoom,origin=zoomOrigin,bounds=host.getBoundingClientRect(),current=old.getBoundingClientRect();
+  origin?.classList.remove('va-zoom-origin');
   origin?.querySelector('[data-chart-toggle]').setAttribute('aria-expanded','false');
   zoom=null;zoomOrigin=null;
   old.removeAttribute('data-chart');old.style.pointerEvents='none';old.inert=true;
@@ -57,7 +58,7 @@ export function mountVerbAccordion(host,note,{voice,showHeading=false,onExample}
   host.querySelectorAll('.va-zoom').forEach(el=>el.remove());
   const bounds=host.getBoundingClientRect(),rect=chart.getBoundingClientRect(),grid=chart.closest('.va-grid').getBoundingClientRect();
   chart.querySelector('[data-chart-toggle]').setAttribute('aria-expanded','true');
-  zoomOrigin=chart;zoom=chart.cloneNode(true);zoom.classList.add('va-zoom');zoom.removeAttribute('tabindex');
+  zoomOrigin=chart;zoom=chart.cloneNode(true);zoom.classList.add('va-zoom');zoom.removeAttribute('tabindex');chart.classList.add('va-zoom-origin');
   const width=Math.min(285,grid.width);
   zoom.style.width=width+'px';zoom.style.height='auto';zoom.style.visibility='hidden';host.append(zoom);
   const height=Math.min(zoom.getBoundingClientRect().height,grid.height);zoom.style.visibility='';

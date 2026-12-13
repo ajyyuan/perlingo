@@ -1,3 +1,4 @@
+import {dueWords,dateKey,REVIEW_GOAL} from './retention.js';
 import {DAY_COUNT,SETS_PER_DAY,setsForDay} from './schedule.js';
 
 const paths={
@@ -13,10 +14,10 @@ const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 
 // Presentation only: completion comes from saved tests, never from rank or today's date.
 export function roadmapModel(data){
- const day=data.day,sets=setsForDay(day),second=day>=10;
+ const day=data.day,sets=setsForDay(day),second=false;
  const nodes=second?[]:sets.map((set,i)=>{
   const f=data.flows[set],done=f?.phase==='done';
-  return {key:`set-${set}`,action:`${['complete','set-ready'].includes(f?.phase)?'data-resume-set':'data-set'}="${set}"`,title:`Words ${set*50+1}–${(set+1)*50}`,label:`Set ${i+1}`,detail:done?'Set complete':!f?'Learn & recall':['set-ready','test'].includes(f.phase)?'Recognition test':`Batch ${f.batch+1} of 5`,done,started:Boolean(f),icon:'star'};
+  return {key:`set-${set}`,action:`${['complete','set-ready'].includes(f?.phase)?'data-resume-set':'data-set'}="${set}"`,title:`Words ${set*50+1}–${(set+1)*50}`,label:`Set ${set+1}`,detail:done?'Set complete':!f?'Learn & recall':['set-ready','test'].includes(f.phase)?'Recognition test':`Batch ${f.batch+1} of 5`,done,started:Boolean(f),icon:'star'};
  });
  for(const [type,title,detail,icon] of [['day','Day challenge','Recall every word','trophy'],['review','In context','Optional sentence practice','chat']]){
   const key=`${type}-${day}`,ex=data.exams[key];
@@ -26,7 +27,7 @@ export function roadmapModel(data){
  const active=resume||nodes.find(n=>!n.done)||nodes[0];
  const days=Array.from({length:DAY_COUNT},(_,d)=>{
   const setDone=setsForDay(d).every(s=>data.flows[s]?.phase==='done');
-  const done=(d>=10||setDone)&&Boolean(data.exams[`day-${d}`]?.test.done);
+  const done=setDone;
   return {day:d,done,selected:d===day};
  });
  return {day,sets,second,nodes,active,days,completedSets:Object.values(data.flows).filter(f=>f?.phase==='done').length};
@@ -55,7 +56,7 @@ export function lessonDetails(data,node){
  const ex=data.exams[node.key],t=ex?.test;
  const checked=t?Math.min(t.queue.length,t.index+(t.feedback?1:0)):0;
  return {description:node.key.startsWith('review-')?'Complete a Spanish sentence using the word or form it needs.':'Type the Spanish headwords from their English prompts.',
-  status:t?.done?'Complete':t?`${t.mode==='repair'?'Repair':`Pass ${t.pass}`} · ${checked} of ${t.queue.length} checked`:'150 words · full-pass test',
+  status:t?.done?'Complete':t?`${t.mode==='repair'?'Repair':`Pass ${t.pass}`} · ${checked} of ${t.queue.length} checked`:'50 words · full-pass test',
   action:node.done?'Practice again':node.started?'Resume test':'Start test'};
 }
 
@@ -66,6 +67,10 @@ function lessonPanel(data,node){
 
 export function renderRoadmap(data,{selectedNode=null}={}){
  const m=roadmapModel(data),{day,sets,nodes,active}=m;
+ const due=dueWords(data),pending=data.exams.spaced&&!data.exams.spaced.test.done,reviewed=data.retention?.day===dateKey()?data.retention.reviewed:0;
+ const legacy=Object.entries(data.exams).find(([k,e])=>e.legacy&&!e.test.done);
+ const reviewBar=due.length||pending||reviewed?`<div class="daily-review"><div><strong>Review today</strong><span>${due.length} due · ${reviewed} / ${REVIEW_GOAL} daily goal</span>${due.length>=REVIEW_GOAL?'<small>A review-only day is fine. New words can wait.</small>':''}</div>${due.length||pending?`<button class="secondary" data-action="review-due">${pending?'Resume review':`Review ${Math.min(10,due.length)} words`}</button>`:''}</div>`:'';
+ const legacyBar=legacy?`<p class="legacy-review"><button class="plain" data-legacy="${safe(legacy[0])}">Resume previous 150-word ${legacy[1].type==='review'?'context test':'challenge'}</button></p>`:'';
  const done=nodes.filter(n=>n.done).length,selectedIndex=nodes.findIndex(n=>n.key===selectedNode);
  const xs=[150,230,260,210,130],step=180;
  const point=i=>[xs[i%xs.length],52+i*step];
@@ -73,6 +78,7 @@ export function renderRoadmap(data,{selectedNode=null}={}){
  const totalHeight=nodes.length*step;
  const caption=active.done?(active.key.startsWith('set-')?'View result':'Practice again'):active.started?'Continue':'Let’s go';
  return `<section class="journey" aria-label="Your Spanish learning path"><div class="journey-main"><header class="journey-heading"><div><p class="journey-kicker">YOUR SPANISH JOURNEY</p><h1>One step closer.</h1></div><span class="language-medallion" aria-label="Spanish"><span></span></span></header><div class="journey-return"><button class="plain" data-jump-current>Jump to current lesson ↓</button></div>
+${reviewBar}${legacyBar}
  <div class="chapter-banner ${m.second?'chapter-recall':''}"><div><span>DAY ${day+1} · ${m.second?'RECALL':'LEARN'}</span><h2>Words ${sets[0]*50+1}–${(sets.at(-1)+1)*50}</h2></div><div class="chapter-symbol">${roadmapIcon(m.second?'trophy':'book')}</div></div>
  <div class="trail" style="--trail-height:${totalHeight}px"><svg class="trail-line" viewBox="0 0 400 ${totalHeight}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>${nodes.map((n,i)=>{const [x,y]=point(i),current=n===active,selected=n.key===selectedNode;return `<div class="trail-stop ${n.done?'is-done':current?'is-current':'is-ahead'} ${selected?'is-selected':''}" style="--node-x:${x/4}%;--node-y:${y}px">${current&&!n.done?'<span class="trail-callout">YOUR NEXT STEP</span>':''}<button class="trail-node ${n.icon==='trophy'?'node-gold':''}" data-node="${n.key}" aria-expanded="${selected}" ${selected?'aria-controls="lesson-detail"':''} aria-label="${safe(n.title)} · ${safe(n.done?'Complete':n.detail)} · Lesson details" ${current?'aria-current="step"':''}><span class="node-face">${roadmapIcon(n.done?'check':n.icon)}</span>${n.done?'<span class="node-spark">✦</span>':''}</button><div class="trail-label"><strong>${safe(n.title)}</strong><span>${safe(n.done?'Complete':n.detail)}</span>${n.key.startsWith('set-')?`<div class="node-batches" aria-label="${lessonDetails(data,n).complete} of 5 batches complete">${Array.from({length:5},(_,j)=>`<span class="${j<lessonDetails(data,n).complete?'filled':''}"></span>`).join('')}</div>`:''}</div></div>`;}).join('')}${selectedIndex>=0?`<div id="lesson-detail" class="lesson-detail-anchor" style="top:${point(selectedIndex)[1]+112}px">${lessonPanel(data,nodes[selectedIndex])}</div>`:''}${nodes.length>2?decoration:''}</div>
  ${day<DAY_COUNT-1?`<button class="next-chapter" data-day="${day+1}"><span><small>UP NEXT · DAY ${day+2}</small><strong>Words ${setsForDay(day+1)[0]*50+1}–${(setsForDay(day+1).at(-1)+1)*50}</strong></span>${roadmapIcon('arrow')}</button>`:'<div class="journey-finish"><span>✦</span><strong>The end of the path. Keep practicing.</strong></div>'}</div>

@@ -11,7 +11,7 @@ export function lessonIsRunning(data,view){
 }
 export function restoreLessonTimes(raw){
  return Object.fromEntries(Object.entries(raw&&typeof raw==='object'?raw:{}).filter(([key,value])=>
- /^(?:batch-(?:[0-9]|[12][0-9])-[0-4]|set-(?:[0-9]|[12][0-9])|(?:day|review)-(?:[0-9]|1[0-9]))$/.test(key)&&Number.isFinite(value)&&value>=0));
+ /^(?:batch-(?:[0-9]|[12][0-9])-[0-4]|set-(?:[0-9]|[12][0-9])|spaced|(?:legacy-)?(?:day|review)-(?:[0-9]|[12][0-9]))$/.test(key)&&Number.isFinite(value)&&value>=0));
 }
 export function formatElapsed(ms){const seconds=Math.floor(Math.max(0,ms)/1000);return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
 export function createStopwatch({now=()=>performance.now()}={}){

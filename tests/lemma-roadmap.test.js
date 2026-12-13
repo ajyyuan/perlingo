@@ -9,14 +9,14 @@ const fresh=()=>restoreProgress(null,deck);
 test('map reflects actual completion, preserves jump access and does not mutate progress',()=>{
  const p=fresh();p.practiced[0]=50;const before=structuredClone(p);
  let m=roadmapModel(p);assert.equal(m.nodes[0].done,false);assert.equal(m.completedSets,0);assert.equal(m.days[0].done,false);
- const html=renderRoadmap(p);assert.match(html,/data-set="0"/);assert.match(html,/data-node="day-0"/);assert.match(html,/data-node="review-0"/);assert.equal((html.match(/aria-pressed=/g)||[]).length,20);assert.doesNotMatch(html,/ disabled/);assert.deepEqual(p,before);
+ const html=renderRoadmap(p);assert.match(html,/data-set="0"/);assert.match(html,/data-node="day-0"/);assert.match(html,/data-node="review-0"/);assert.equal((html.match(/aria-pressed=/g)||[]).length,30);assert.doesNotMatch(html,/ disabled/);assert.deepEqual(p,before);
  for(const s of [0,1,2])p.flows[s]={phase:'done'};
- assert.equal(roadmapModel(p).days[0].done,false);
+ assert.equal(roadmapModel(p).days[0].done,true);
  p.exams['day-0']={test:{done:true}};m=roadmapModel(p);assert.equal(m.days[0].done,true);assert.equal(m.completedSets,3);assert.equal(m.active.key,'review-0');
 });
-test('second-pass map uses the alternating block, and resume follows saved activity',()=>{
- const p=fresh();p.set=1;p.flows[1]={phase:'learn',batch:2};assert.equal(roadmapModel(p).active.key,'set-1');
- p.day=11;let m=roadmapModel(p);assert.deepEqual(m.sets,[15,16,17]);assert.equal(m.nodes.length,2);assert.match(renderRoadmap(p),/Words 751–900/);
+test('thirty-day map uses fifty-word sets, and resume follows saved activity',()=>{
+ const p=fresh();p.set=1;p.day=1;p.flows[1]={phase:'learn',batch:2};assert.equal(roadmapModel(p).active.key,'set-1');
+ p.day=11;let m=roadmapModel(p);assert.deepEqual(m.sets,[11]);assert.equal(m.nodes.length,3);assert.match(renderRoadmap(p),/Words 551–600/);
  p.activeExam='review-11';p.exams['review-11']={test:{done:false}};assert.equal(roadmapModel(p).active.key,'review-11');
 });
 test('restored full-pass rules preserve pending feedback and completed preview results with recovery',()=>{
@@ -43,13 +43,13 @@ test('inspecting a node shows actual batch progress without advancing or startin
 });
 test('jump target follows saved activity even when browsing another day',()=>{
  const p=fresh();p.set=7;p.flows[7]={...p.flows[0],batch:1};p.day=19;
- assert.deepEqual(currentLesson(p),{day:2,key:'set-7'});
+ assert.deepEqual(currentLesson(p),{day:7,key:'set-7'});
  p.activeExam='review-11';p.exams['review-11']={day:11,test:{done:false}};
  assert.deepEqual(currentLesson(p),{day:11,key:'review-11'});
  p.exams['review-11'].test.done=true;assert.equal(currentLesson(p).key,'set-7');
  for(let s=0;s<30;s++)p.flows[s]={phase:'done'};
  assert.deepEqual(currentLesson(p),{day:0,key:'day-0'});
- for(let d=0;d<20;d++)p.exams[`day-${d}`]={day:d,test:{done:true}};
+ for(let d=0;d<30;d++)p.exams[`day-${d}`]={day:d,test:{done:true}};
  assert.deepEqual(currentLesson(p),{day:19,key:'day-19'});
 });
 test('exam details distinguish full passes, repairs, checked feedback and fresh attempts',()=>{

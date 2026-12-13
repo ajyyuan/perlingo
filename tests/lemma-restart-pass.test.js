@@ -27,8 +27,8 @@ test('later passes retain history, advance after meaningful progress and never b
  assert.equal(checkAnswer(early,'sí',c).firstCorrect,170);
 });
 test('preserved partial first-pass score survives restoring a day exam',()=>{
- const dayIds=ids.slice(0,150);
- const restarted=restartExamTest({...createTest('typed',dayIds),index:84,firstCorrect:60});
+ const dayIds=ids.slice(0,50);
+ const restarted=restartExamTest({...createTest('typed',dayIds),index:28,firstCorrect:20});
  const deck=ids.map(id=>({id}));const restored=restoreExams({exams:{'day-0':{type:'day',day:0,test:restarted}}},deck);
  assert.deepEqual(restored.exams['day-0'].test,restarted);
  assert.equal(validTest({...restarted,firstAttempted:59},ids),false);

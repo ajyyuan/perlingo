@@ -22,7 +22,7 @@ test('learning, readiness and retries share a batch; next batch, recognition and
 });
 test('account replacement discards an active clock and malformed saved times are filtered',()=>{
  let now=0;const clock=createStopwatch({now:()=>now}),a={},b={};clock.start(a,'day-0');now=1000;clock.discard();clock.start(b,'day-0');now=1200;clock.stop();assert.equal(a.lessonTimes['day-0'],0);assert.equal(b.lessonTimes['day-0'],200);
- assert.deepEqual(restoreLessonTimes({'batch-0-0':1200,'set-29':0,'day-20':4,'day-0':-1,'review-0':Infinity,bad:5}),{'batch-0-0':1200,'set-29':0});
+ assert.deepEqual(restoreLessonTimes({'batch-0-0':1200,'set-29':0,'day-30':4,'day-0':-1,'review-0':Infinity,bad:5}),{'batch-0-0':1200,'set-29':0});
 });
 test('completion shows recorded time only, and formatting handles minute boundaries',()=>{
  const d=restoreProgress(null,deck);d.flows[0]={...createFlow(),phase:'complete',test:{...createTest('typed',deck.slice(0,10).map(c=>c.id)),done:true}};

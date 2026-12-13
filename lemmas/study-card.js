@@ -32,7 +32,7 @@ export function mountStudyCard(root,note,concepts,{voice,speak,heading,index,ref
   const uses=root.querySelector('.lesson-uses');
   exampleMotion.stop();const outgoing=exampleShown?uses.querySelector('.use-example,.use-tip')?.cloneNode(true):null;
   uses.innerHTML='<h2>Uses'+(group.register?' · '+esc(group.register):'')+'</h2>'+  (group.text?`<div class="use-example"><p>${exampleMarkup(group)}${sentenceAudio(group.text)}</p>${translationMarkup(group.translation)}</div>`:`<p class="use-tip">${esc(group.notice||group.exampleNotice||'')}</p>`);
-  if(outgoing){const incoming=uses.querySelector('.use-example,.use-tip');const stage=document.createElement('div');stage.className='course-example-motion';incoming.replaceWith(stage);stage.append(outgoing,incoming);exampleMotion.transition(stage,outgoing,incoming,{kind:'example'});}
+  if(outgoing){root.dispatchEvent(new CustomEvent('lesson-detail-tap',{bubbles:true}));const incoming=uses.querySelector('.use-example,.use-tip');const stage=document.createElement('div');stage.className='course-example-motion';incoming.replaceWith(stage);stage.append(outgoing,incoming);exampleMotion.transition(stage,outgoing,incoming,{kind:'example',resizeStage:false});}
   exampleShown=true;
  }
  const removeForms=hasForms?mountForms(root.querySelector('.shared-forms'),note,{voice,onExample:showTenseExample,cardNavigation:!reference,showHeading:true}):()=>{};

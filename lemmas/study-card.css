@@ -144,3 +144,6 @@
 @keyframes notes-backdrop{from{opacity:0}to{opacity:1}}
 @media(max-width:680px){.study-notes-dialog{padding:0}.study-notes-dialog .study-note-content{padding:22px}.study-notes-dialog .word-heading{top:-22px}}
 @media(prefers-reduced-motion:reduce){.study-notes-dialog[open],.study-notes-dialog::backdrop{animation:none;transition:none}}
+
+/* Keyboard selection is visible in the enlarged chart, not framed behind it. */
+:is(.course-study,.word-note,.shared-forms) .va-chart.va-zoom-origin:focus-visible{outline:none}

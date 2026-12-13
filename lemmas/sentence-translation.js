@@ -21,7 +21,7 @@ export function bindTranslationToggle(root){
   root.querySelectorAll('[data-translation-toggle]').forEach(b=>{b.setAttribute('aria-expanded',String(shown));b.innerHTML=translationIcon();b.setAttribute('aria-label',`${shown?'Hide':'Show'} translation`);b.title=`${shown?'Hide':'Show'} translation (T)`;});
   root.querySelectorAll('.sentence-translation').forEach(el=>{el.dataset.shown=String(shown);el.setAttribute('aria-hidden',String(!shown));});
  }
- function toggle(){shown=!shown;listeners.forEach(update=>update());}
+ function toggle(){root.dispatchEvent(new CustomEvent('lesson-detail-tap',{bubbles:true}));shown=!shown;listeners.forEach(update=>update());}
  listeners.add(update);
  root.addEventListener('click',e=>{if(e.target.closest('[data-translation-toggle]'))toggle();},{signal});
  document.addEventListener('keydown',e=>{

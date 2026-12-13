@@ -7,10 +7,9 @@ import {createPracticeTest,createTest,checkAnswer,advanceTest,validTest} from '.
 import {restoreProgress,validProgress} from '../lemmas/progress.js';
 const deck=JSON.parse(readFileSync(new URL('../lemmas/data/deck.json',import.meta.url)));
 const finish=t=>{while(!t.done){const c=deck.find(c=>c.id===t.queue[t.index]);t=advanceTest(checkAnswer(t,c.lemma,c));}return t;};
-test('both passes cover every card exactly once in the agreed order',()=>{
- const starts=[1,151,301,451,601,751,901,1051,1201,1351,1,751,151,901,301,1051,451,1201,601,1351];
- starts.forEach((rank,d)=>{assert.equal(blockForDay(d)*150+1,rank);assert.equal(setsForDay(d)[0]*50+1,rank);assert.deepEqual(examIds(deck,d),deck.slice(rank-1,rank+149).map(c=>c.id));});
- for(const offset of [0,10])assert.equal(new Set(Array.from({length:10},(_,d)=>examIds(deck,d+offset)).flat()).size,1500);
+test('thirty learning days cover every card once in fifty-word sets',()=>{
+ for(let d=0;d<30;d++){assert.equal(blockForDay(d),d);assert.deepEqual(setsForDay(d),[d]);assert.deepEqual(examIds(deck,d),deck.slice(d*50,d*50+50).map(c=>c.id));}
+ assert.equal(new Set(Array.from({length:30},(_,d)=>examIds(deck,d)).flat()).size,1500);
 });
 test('practice requires a full pass after repairs, including a new miss on a filler',()=>{
  const ids=deck.slice(0,10).map(c=>c.id);let t=createPracticeTest('typed',ids);
@@ -29,7 +28,7 @@ test('six-day recovery preserves old exams, typed drafts, feedback, completion a
  p.previousDayExams={historical:{saved:true}};
  const original=structuredClone(p);assert.ok(validProgress(p,deck));
  const next=restoreProgress(p,deck);assert.deepEqual(p,original);assert.deepEqual(next.previousProgram,original);
- assert.equal(next.day,1);assert.equal(next.flows[5].test.draft,'saved');assert.equal(next.flows[5].test.rules,2);
+ assert.equal(next.day,5);assert.equal(next.flows[5].test.draft,'saved');assert.equal(next.flows[5].test.rules,2);
  assert.equal(next.flows[0].phase,'set-ready');assert.equal(next.practiced[0],50);assert.equal(next.activeExam,null);assert.deepEqual(next.exams,{});
  assert.deepEqual(next.previousDayExams.historical,{saved:true});assert.deepEqual(next.previousDayExams['day-1'],p.exams['day-1']);
  assert.ok(validProgress(next,deck));assert.deepEqual(restoreProgress(next,deck),next);

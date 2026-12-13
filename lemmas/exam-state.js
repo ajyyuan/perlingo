@@ -1,3 +1,4 @@
+import {validReview} from './retention.js';
 import {DAY_COUNT,WORDS_PER_DAY,blockForDay} from './schedule.js';
 import {createTest,validTest} from './assessment.js';
 // Day membership is always defined by the unchanged course order, never saved IDs.
@@ -5,6 +6,8 @@ export function examIds(deck,day){return deck.slice(blockForDay(day)*WORDS_PER_D
 export function restoreExams(raw,deck){
  const exams={},previousContext={...(raw?.previousContext||{})};
  for(const [key,ex] of Object.entries(raw?.exams||{})){
+  if(key==='spaced'){if(validReview(ex,deck))exams[key]=structuredClone(ex);continue;}
+  if(ex?.legacy&&/^legacy-(day|review)-[0-9]+$/.test(key)&&Number.isInteger(ex.legacyBlock)&&ex.legacyBlock>=0&&ex.legacyBlock<10&&ex.day===ex.legacyBlock*3){const allowed=deck.slice(ex.legacyBlock*150,(ex.legacyBlock+1)*150).map(c=>c.id);if(['day','review'].includes(ex.type)&&ex.test?.kind===(ex.type==='review'?'context':'typed')&&ex.test.ids.length===150&&validTest(ex.test,allowed))exams[key]=structuredClone(ex);continue;}
   if(!ex||!['day','review'].includes(ex.type)||!Number.isInteger(ex.day)||ex.day<0||ex.day>=DAY_COUNT||key!==`${ex.type}-${ex.day}`)continue;
   const context=ex.type==='review',allowed=examIds(deck,ex.day);
   if(context&&(ex.test?.contextVersion!==3||ex.test?.ids?.length!==WORDS_PER_DAY)){

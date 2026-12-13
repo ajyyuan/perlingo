@@ -60,20 +60,20 @@ test('legacy schedule migration keeps set progress and archives old full-day exa
  old.activeExam='review-4';
  assert.ok(validProgress(old,deck),'old cloud payload is accepted for migration');
  const next=restoreProgress(old,deck);
- assert.equal(next.day,9);assert.equal(next.set,29);assert.equal(next.activeExam,null);
+ assert.equal(next.day,29);assert.equal(next.set,29);assert.equal(next.activeExam,null);
  assert.deepEqual(next.flows,old.flows);assert.deepEqual(next.practiced,old.practiced);
  assert.deepEqual(next.previousDayExams,old.exams);assert.deepEqual(next.previousContext,old.previousContext);
  assert.deepEqual(next.exams,{});assert.ok(validProgress(next,deck));
  assert.deepEqual(restoreProgress(next,deck),next);
 });
 
-test('all twenty program days restore drafts and reject cross-day membership',()=>{
- for(let day=0;day<20;day++){
-  const p=fresh();p.day=day;p.set=blockForDay(day)*3;
-  const key=`day-${day}`,ids=deck.slice(blockForDay(day)*150,(blockForDay(day)+1)*150).map(c=>c.id);
+test('all thirty program days restore drafts and reject cross-day membership',()=>{
+ for(let day=0;day<30;day++){
+  const p=fresh();p.day=day;p.set=blockForDay(day);
+  const key=`day-${day}`,ids=deck.slice(blockForDay(day)*50,(blockForDay(day)+1)*50).map(c=>c.id);
   p.exams[key]={type:'day',day,test:{...createTest('typed',ids),draft:'draft'}};p.activeExam=key;
   const next=restoreProgress(p,deck);assert.equal(next.day,day);assert.deepEqual(next.exams,p.exams);assert.ok(validProgress(next,deck));
-  p.exams[key].test.ids[0]=deck[(blockForDay(day)*150+150)%1500].id;
+  p.exams[key].test.ids[0]=deck[(blockForDay(day)*50+50)%1500].id;
   assert.equal(validProgress(p,deck),false);
  }
 });

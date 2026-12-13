@@ -5,6 +5,7 @@ export function completionSummary(data){
  const exam=data.activeExam&&data.exams[data.activeExam],f=data.flows[data.set],t=exam?exam.test:f.test;
  if(!t?.done)return null;
  const elapsed=data.lessonTimes?.[lessonTimeKey(data)];
+ if(exam?.type==='spaced')return {elapsed,reward:'batch',title:'Review complete!',label:'Daily review',count:t.ids.length,unit:'words reviewed',score:firstPassScore(t),note:'Your next reviews are scheduled.',progress:null};
  if(exam)return {elapsed,reward:'day',title:exam.type==='review'?'Context complete!':'Day challenge complete!',label:`Day ${exam.day+1}`,count:t.ids.length,unit:exam.type==='review'?'sentences checked':'words recalled',score:firstPassScore(t),note:t.rules===3?'Every answer recalled; misses repaired.':'You completed a perfect full pass.',progress:null};
  const done=f.phase==='done',ready=f.phase==='set-ready';
  return {elapsed,reward:done?'set':'batch',title:done?'Set complete!':ready?'Five batches down!':'Ten words closer!',label:`Set ${data.set+1}${done?'':` · Batch ${f.batch+1} of 5`}`,count:done?50:10,unit:done?'meanings recognized':'words recalled',score:firstPassScore(t),note:done?'All five batches and the recognition test complete.':ready?'All 50 words practiced. Your recognition test is next.':t.rules===3?'Every answer recalled; misses repaired.':'You completed a perfect full pass.',progress:{complete:done||ready?5:f.batch+1,recognition:done}};

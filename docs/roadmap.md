@@ -1,3 +1,13 @@
+December 13, 2026: all current local retention and UI changes are approved for commit, including the 30-day review trial, Tap/control integration, usage-sentence clipping fix and verb focus refinement. Earlier uncommitted/review-only notes below are historical; no push or publication is authorized. Further transition redesign is paused.
+
+# Current task — thirty-day retention trial
+
+User selected thirty learning days of fifty words, with flexible calendar pace and ongoing reviews replacing the fixed second pass. Implemented locally for review: [scope, migration and testing](thirty-day-retention.md). Trial defaults are ten-word review batches, a suggested thirty-word daily goal and 1/3/7/14/30-day intervals. Full-pass and recognition tests retained. All 511 tests and content checks pass; sample browser flow verified. No commit/publication. Context skill tracking, new forms and richer retention reporting remain future work.
+
+# Current focus — retention, December 7
+
+User requested publication first, then a return to retention. Approved application source `558100452f` is pushed and published as Sites version 47. F series and stopwatches are complete. Next: define real-date reviews and overdue carryover while preserving existing full-pass/recognition tests and the twenty-day roadmap. Proposed first scope: one Review today entry, ten-word review batches, individual due dates and honest first-attempt results. Daily workload, intervals and overlap with second-pass days remain design decisions, not implemented behavior. Context/form expansion and post-program reporting remain later tasks.
+
 # Completed — simple lesson stopwatches
 
 User selected elapsed-time stopwatches instead of session goals/appointments. Implemented and approved for commit; see [behavior and testing](lesson-stopwatch.md). No next implementation task selected. F series remains complete. Appointments, countdowns and other commitment systems remain future ideas; SRS/content stays paused.
@@ -124,11 +134,82 @@ Day 1 clarity is now **implemented locally for testing**, superseding the paused
 
 November 4 approved snapshot: the integrated mood accordion supersedes the earlier Meaning & usage and separate-guide UI proposals above. Main cards stay compact; More info carries sourced comparisons. Current implementation and keyboard behavior are documented in [Verb forms](lemma-verb-forms.md). Broader grammar explanations and noun-gender testing remain future work. Recording coverage is deferred. User approved committing the accumulated local changes; no push or publication was requested.
 
+- December 11 local UI refinement: shared eased lesson/day/question/feedback motion, smoother control states and dialog/popover/disclosure transitions; stable selection-only roadmap renders, reduced-motion support and preserved reward choreography. Implemented for local review on top of the thirty-day retention trial; not committed or published.
+- December 11 follow-up: user requires individual transition vetting. Added `/lemmas/motion-review.html` with 33 numbered sample entries, replay and locally saved per-entry verdicts/notes. Navigation/dialog fixtures are representative; shared motion/CSS and actual form, path and reward renderers are reused. User approval is pending for every entry; no commit/publication.
+- Stronger-motion direction: user rejected the subtlety of the initial pass. Entry 01 now offers a full scene sweep with overshoot and staggered lesson content, using real sample roadmap/card renderers. Review-only proposal; other entries and course behavior unchanged pending individual vetting.
+- Entry 01 paired-sound trial: shared timing with departure sweep, landing tap and finishing tone; local Sound toggle and interruption cleanup. User asked to design motion and sound together. Review-only; listening verdict pending before extending this direction.
+- Entry 01 sound v4: user found three discrete cues insufficiently connected to the animation. Replaced them with continuous motion-shaped breath/elastic body and overlapping content tones, using shared easing/timing. Listening review pending; review-only.
+- Entry 01 now has ten selectable synthesized sound directions on the same motion: Silk, Felt, Glass, Water, Rubber, Paper, Arcade, Magnetic, Stardust and Wood. Each selection replays the animation; user comparison pending. No course integration/commit/publication.
+
+### Navigation review · December 11
+
+User liked #1's stronger entrance motion; sound selection stays open. Review entries #2 (ordinary return to roadmap) and #3 (directional day switching) now have stronger scene transitions and coordinated continuous sound, with all ten textures available. Review-only; awaiting individual feedback, not integrated into the course. Replay, reverse day navigation, cancellation, reduced motion and listener cleanup are covered by focused checks. No commit or publication.
+
+User requested the same testing experience as #1: #2/#3 now share its ten sound buttons, descriptions and automatic reset/replay on sound selection, replacing the texture dropdown. Motion and sound choices remain under review.
+
+Navigation review correction: fixed #2/#3 nodes shifting at settlement by preserving their layout-centering transforms, and isolated #1's outgoing roadmap spacing from these samples. Added a regression check for transform preservation; user visual review remains pending.
+
+### Lesson transition review 04–11 · December 11
+
+User accepted #2/#3 animations and deferred sound decisions. Implemented silent review-only proposals for word and layout changes, question/stage handoffs, correct/correction feedback, usage examples and translation folding. Actual study cards are used where applicable; feedback is a fixed sample, not grading. Fourteen focused tests pass; browser exercised all eight samples without console errors. Individual review pending at `/lemmas/motion-review.html#word`; no course integration, commit or publication.
+
+### Lesson review follow-up · December 12
+
+User accepted motion #6–#11, requested whole-card movement for #4/#5, and clarified that new samples should still offer sounds. #4/#5 now move surface/header/content/controls together. All eight offer ten sound textures and automatic replay with interaction-specific timing. Final sounds remain undecided, including #1–#3. Review-only; no integration, commit or publication. Audio automation regression covers all 80 lesson/texture combinations; browser checked card movement, selectors, translation toggle and feedback without console errors.
+
+### Review scope narrowed to 1–12 · December 12
+
+User requested undoing the new #13–#15 proposals and focusing on #1–#12. Restored #13–#15's original control, roadmap and disclosure fixtures; removed their added sound controls and custom motion. #12 lesson-detail motion/sound and all #1–#11 work remain intact. Sixteen focused tests pass. Individual review and final sound choices remain open; no course integration, commit or publication.
+
+### Focused sound direction · December 12
+
+Selected #1 Felt. Draft #2/#3 Felt swoosh removes bass/tonal trails; draft #4–#7 Light swoosh is softer, higher and less full. #10/#11 are silent for now. Review options narrowed to relevant comparisons and choices tracked per sample. Seventeen focused tests pass. #8/#9 remakes and #12 rework requested; awaiting clarification whether sound only or motion too, so no rework of those three is claimed yet. Review-only; nothing committed/published.
+
+### Sound-only remakes 8, 9, 12 · December 12
+
+Clarification received: preserve animations, remake sounds only. Added three compact alternatives per sample: positive lift/bloom/drop for #8, gentle dip/brush/tap for #9, and air/pop/hinge for #12 with a shorter reversed closing cue. Prior focused selections remain; #10/#11 silent and #13–#15 original. Browser exercised all nine options and panel closing without console errors; eighteen focused tests pass. Listening review pending; no commit/publication.
+
+### Rollback 8, 9, 12 · December 13
+
+User requested restoring these three samples to before the recent expressive animation work, superseding their earlier motion acceptance and sound-remake request. Restored original feedback fixtures/shared entrances and roadmap detail opening/closing. Removed their sound choices and dedicated cue/panel modules. Other samples preserved. Browser checks and sixteen focused tests pass. No commit/publication.
+
+Original sounds in preview (December 13): #8/#9 now call the unchanged app answer-feedback module at the production cue gain for the rising/falling two-note cues, without spoken pronunciation. #12 calls the unchanged reward-sound select cue when a lesson detail opens; closing stays silent. Replay triggers these sounds, and a shared session Sound checkbox supports muting. Selecting a sample does not autoplay audio. The restored original animations remain. Browser exercised Replay and mute without console errors; nineteen focused sound tests pass. Review-only; nothing committed or published.
+
+Clarification (December 13, supersedes the animation rollback above): the user liked the newer #8/#9/#12 animations and meant to revert sounds only. #8/#9 again use their answer pulse/correction nudge and staged feedback/Continue entrance. #12 again has an anchored scale/lift entrance and contracting exit with ×, Escape and selected-node closing plus focus return. These pair with unchanged original app answer cues and the opening tap; panel closing stays silent. Browser checked both feedback actions and panel close/Escape without console errors; sixteen focused existing motion/audio tests pass. Review-only, uncommitted and unpublished.
+
+Integrated review items 1–12 (December 13): the user authorized applying the reviewed motion to the app. `/lemmas/` now uses Felt for lesson entry, Felt swooshes for ordinary roadmap returns/day changes, and Light swooshes for whole-card navigation, next questions and stage changes. Question headers and day navigation stay anchored. Correct/correction feedback uses the reviewed pulse/nudge and staged entrance with the unchanged original answer cues and pronunciation. Lesson details use the scale/lift entrance and contracting exit with the original opening tap and silent closing. Example changes and translation folding remain silent. Shared sound controls mute movement sounds; reduced motion, hidden pages, navigation cancellation and deferred keyboard focus settle safely. Completion rewards retain their dedicated choreography; timer/draft/selection redraws do not trigger scene transitions. The review page remains available; items 13 onward are not newly integrated. Browser exercised entry/return, both card/day directions, differing card layouts, correct/revealed feedback, next question, stage handoff, real verb example changes and translation folding without console errors. All 532 tests and `npm run check` pass. Local integration only; no commit, push or publication. Try `/lemmas/?preview=retention` for isolated sample progress, or `/lemmas/` for the local app.
+
+Transition geometry fix (December 13): removed the temporary app grid and forced 100% sizing that differed from the settled flex layout. Departing copies now live in an inert viewport overlay outside the shell, so they cannot trigger its :has(.course-study) dimensions or contaminate app queries. Incoming views retain their normal layout throughout travel; course transitions do not animate the parent height. Question bodies animate in place without transient wrappers. Resize, hidden-page and navigation interruption settle the destination. Browser measured identical incoming width/height/position during and after lesson entry (1000×459), card travel (1000×459), roadmap return and day changes (1040×1002); no console errors. Thirteen focused motion tests pass, including a regression for preserving stage dimensions during travel/cancellation. Sound selections unchanged. Local only; no commit or publication.
+
+Next-question correction (December 13): reproduced the departing quiz paper covering the new prompt and incoming controls escaping the card. The question departure now has no duplicate background/border/shadow, both sides are clipped to the card/body area, and every body element travels the same pixel distance. The old question clears in 220ms before the incoming prompt starts; the existing Light swoosh uses the matching timing. Header/footer stay anchored and the normal incoming dimensions remain intact. Browser verified the corrected transition and restored answer focus with no errors; thirteen focused motion/audio tests pass. Local only; no commit/publication.
+
+Whole-question cards and batch-test start (December 13, supersedes the content-only question transition): at the user’s request, next questions now move the complete quiz surface, header, prompt and controls as one card. Removed the temporary question-body clipping/background suppression; normal destination layout and isolated departing copies still prevent resizing at settlement. Starting recall from its introduction has a distinct upward whole-card entrance with a soft overshoot, coordinated with full Felt at dedicated timing; later questions retain the Light swoosh. Reduced motion, mute and cancellation use the existing shared controls. Review #6 mirrors whole-card movement; #7 Continue → Start recall auditions the start effect. Browser completed a real sample batch start and verified whole-card movement, stable 722×520 destination dimensions and answer focus without errors. Fifteen focused tests pass, including test-start classification, vertical card cancellation and finite sound automation. Local only; no commit/publication.
+
 
 ### Approved course motion (December 13, 2026)
 
 The first twelve motion-review interactions are integrated into `/lemmas/`: lesson entry, return to the roadmap, day navigation, whole-card word and question transitions, stage changes, answer feedback, example and translation changes, and lesson-detail panels. Incoming views retain their final layout throughout the animation; departing cards are isolated overlays. Starting a batch test has its own upward card entrance and coordinated Felt sound.
 
-Lesson entry and test start use Felt; roadmap navigation uses Felt swoosh; word/question/stage changes use Light swoosh. Answer feedback and lesson panels retain their original sounds; examples and translations are silent. Sound follows the app toggle and stops for speech or overlays. Reduced motion, interrupted navigation and hidden tabs settle cleanly. The 33-entry `/lemmas/motion-review.html` page supports replay, local verdicts and notes; later entries remain for individual review before integration.
+Lesson entry and test start use Felt; roadmap navigation uses Felt swoosh; word/question/stage changes use Light swoosh. Answer feedback and lesson panels retain their original sounds; examples and translations now use Tap (December 13 follow-up). Sound follows the app toggle and stops for speech or overlays. Reduced motion, interrupted navigation and hidden tabs settle cleanly. The 33-entry `/lemmas/motion-review.html` page supports replay, local verdicts and notes; later entries remain for individual review before integration.
 
 Verify lesson entry and return, Next/Previous across differing word layouts, batch-test start and consecutive questions, correct/incorrect answers, example/translation changes, and opening/closing lesson nodes. Check sound off and reduced motion. The working-tree suite passed all 536 tests before this commit; unrelated retention-trial changes remain outside this commit.
+
+
+### Control previews 13–15 (uncommitted, December 13)
+
+Approved course motion was committed as `b5b3c6c61d`; retention work remains uncommitted. The next review-only proposals are at `/lemmas/motion-review.html#controls`: whole-button press/release springs (#13), the same response on anchored roadmap controls (#14), and reversible disclosure unfolding (#15). Hover/focus is silent. Buttons offer Tap/Soft air; disclosures offer Soft air/Felt air. Sound selection replays the sample; mute and existing verdicts/notes remain available. These proposals are not integrated into the course.
+
+Test #13 with clicks, held presses and keyboard activation; #14 with nodes and next-day controls (sample selection only); #15 with open/close, rapid reversal and Replay. Cancellation/reduced-motion tests pass, and browser checks exercised all three without console errors. Sound choices and visual approval remain pending.
+
+
+### Tap and control integration (December 13, uncommitted)
+
+The user selected Tap for #10, #11 and #13–#15 and authorized app integration. The local app now uses the original select tap for changing usage examples, toggling translations, ordinary button actions and opening/closing general disclosures. The same press/release springs and reversible disclosure fold are shared with the review page. Translation and example keyboard changes also tap; mounting a card stays silent. Hover/focus is silent, the existing Sound toggle applies, and hidden pages stop the tap. Navigation/answer/pronunciation retain their dedicated audio; node opening retains its existing single tap. The separately reviewed verb mood accordion remains unchanged. This supersedes the review-only and silent-example notes above.
+
+All 538 tests passed. Browser checked the real app’s More and accent disclosures, word lookup, example selection, translation click and T shortcut with no console errors. Try `/lemmas/?preview=retention` for the app with isolated sample progress: Search → ser, choose a form, then toggle its translation; open/close More or the test’s accented-letter disclosure. README and Fieldwork synchronized; no new commit, push or publication.
+
+
+Usage-example clipping fix (December 13, local): example changes retain natural container sizing, including sentence margins, and allow the full translated sentence to travel visibly. The departing example clears before the new example enters, avoiding overlapping text. Tap is unchanged. Five focused motion tests passed; browser verified the unclipped container during a real ser form change with no console errors. Uncommitted.
+
+
+Verb keyboard focus refinement (December 13, local): while a chart is enlarged, its underlying keyboard-focus outline is suppressed; the enlarged chart retains the selected-form highlight. Closing the enlargement restores the ordinary focus outline. Browser verified both states during form-key navigation and Escape. The user is satisfied with the remaining transitions; further transition redesign is paused. Uncommitted.

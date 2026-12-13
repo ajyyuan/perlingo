@@ -41,4 +41,11 @@
 .lemma-study-page .sentence-translation[data-shown=false]{transform:translateY(-9px) scaleY(.8)}
 @media(prefers-reduced-motion:reduce){.lemma-study-page .sentence-translation{transition:none;transform:none}}
 
-.course-example-motion{display:grid;overflow:clip;align-items:start}.course-example-motion>*{grid-area:1/1;min-width:0}
+.course-example-motion{display:grid;overflow:visible;align-items:start}.course-example-motion>*{grid-area:1/1;min-width:0}
+
+/* Approved control/disclosure response; independent scale preserves node placement. */
+.course-controls button{transform-origin:center;touch-action:manipulation}
+.course-controls :is(.primary,.secondary,.choice):active{transform:none}
+.course-controls .control-details::details-content{height:auto!important;opacity:1!important;transition:none!important}
+.control-fold{overflow:hidden;display:flow-root}
+.course-controls .control-details[open] .control-fold{animation:none}
