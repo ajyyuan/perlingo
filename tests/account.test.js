@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAccount} from '../src/account.js';
+import {recommendAccount,progressDetails} from '../lemmas/account-store.js';
 const progress=day=>({srsVersion:2,appDay:day,settings:{languages:['fr'],noun:1,verb:0,grammar:0,sentence:0},history:{},sessions:[]});
 test('restored sessions use account cache; refresh does not reset a lesson; sign-out restores guest',async t=>{
  const oldWindow=globalThis.window,oldDocument=globalThis.document;
@@ -82,4 +83,33 @@ test('explicit guest sign-in offers import even with a cached account, consumes 
  // Restoring the account later does not silently offer the retained guest again.
  const restored=createAccount(options);await restored.start();assert.equal(choices,1);assert.equal(applied.at(-1).appDay,19);
  changed('SIGNED_OUT',null);await new Promise(r=>setTimeout(r,5));
+});
+
+test('Lemmas highlights a full set lead only when there is no competing account draft',async t=>{
+ const {window,document}=globalThis;
+ t.after(()=>Object.assign(globalThis,{window,document}));
+ const panel={querySelectorAll:()=>[]};
+ globalThis.window={addEventListener(){}};
+ globalThis.document={querySelector:s=>s==='#account-settings'?panel:null,addEventListener(){}};
+ const guest={...progress(9),day:0,set:0,practiced:{0:30}};
+ for(const [extra,dirty,expected] of [[30,false,true],[40,false,true],[20,false,false],[30,true,false]]){
+  const remote={...progress(1),day:1,set:1,practiced:{0:50,1:extra}};
+  const map=new Map([['perlingo-guest-import-v1:lemmas','pending']]);
+  if(dirty)map.set('perlingo-account-v1:a:lemmas',JSON.stringify({progress:guest,revision:1,linked:true,dirty}));
+  const account=createAccount({
+   config:{url:'https://example.test',publishableKey:'public'},pack:'lemmas',recommendAccount,progressDetails,offerGuestOnSignIn:true,
+   storage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},
+   getGuest:()=>guest,apply(){},onStorageError:()=>assert.fail('storage error'),
+   clientFactory:async()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:'a'}}}})}}),
+   remoteFactory:()=>({read:async()=>({revision:1,payload:remote}),write:()=>assert.fail('automatic write')})
+  });
+  await account.start();
+  assert.match(panel.innerHTML,/Use guest progress/);
+  assert.doesNotMatch(panel.innerHTML,/Guest:|Account:|card [0-9]/);
+  assert.match(panel.innerHTML,/Use guest progress<\/strong><span>30 words practiced<\/span><span>Day 1 · Set 1/);
+  assert.ok(panel.innerHTML.includes(`Keep account progress</strong><span>${50+extra} words practiced</span><span>Day 2 · Set 2`));
+  assert.equal(panel.innerHTML.includes('Keep account on this device'),dirty);
+  assert.equal(panel.innerHTML.includes('Recommended'),expected);
+  assert.equal(panel.innerHTML.includes('class="primary" data-account="cloud"'),expected);
+ }
 });

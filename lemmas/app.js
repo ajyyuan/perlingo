@@ -21,7 +21,7 @@ import {sentenceAudio} from './sentence-help.js';
 import {bindCardPreview} from './card-preview.js';
 import {createAccount} from '/src/account.js';
 import {accountConfig} from '/src/account-config.js';
-import {lemmaRemote} from './account-store.js';
+import {lemmaRemote,practicedWords,recommendAccount,progressDetails} from './account-store.js';
 import {restoreProgress,validProgress,createCourseProgress} from './progress.js';
 import {mountStudyCard} from './study-card.js';
 import {keyboardCommand,moveIndex} from './keyboard.js';
@@ -347,9 +347,9 @@ try{
  render();
  if(!sampleProgress){account=createAccount({config:accountConfig,pack:'lemmas',storage:localStorage,
   getGuest:()=>restoreProgress(JSON.parse(localStorage.getItem(KEY)),deck),
-  initialAccount:()=>createCourseProgress(deck),autoLink:true,offerGuestOnSignIn:true,
+  initialAccount:()=>createCourseProgress(deck),autoLink:true,offerGuestOnSignIn:true,recommendAccount,progressDetails,
   onProgressChoice:()=>{const dialog=document.querySelector('#course-account');if(!dialog.open)dialog.showModal();},remoteFactory:lemmaRemote,
-  validate:p=>validProgress(p,deck),describe:p=>`day ${(p?.day||0)+1}, set ${(p?.set||0)+1}, card ${(p?.flows?.[p?.set]?.batch||0)*10+(p?.flows?.[p?.set]?.index||0)+1} · ${Object.values(p?.practiced||{}).reduce((sum,n)=>sum+n,0)} words practiced`,
+  validate:p=>validProgress(p,deck),describe:p=>`day ${(p?.day||0)+1}, set ${(p?.set||0)+1}, card ${(p?.flows?.[p?.set]?.batch||0)*10+(p?.flows?.[p?.set]?.index||0)+1} · ${practicedWords(p)} words practiced`,
   apply:p=>{stopwatch.discard();dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;pendingPathChange=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
   onStorageError:()=>{warning.hidden=false;warning.textContent='Account progress could not be saved. Open Account for details.';}
  });

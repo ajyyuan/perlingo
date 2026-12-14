@@ -48,3 +48,21 @@
 
 .study-metrics{display:flex;align-items:center;gap:14px;flex-shrink:0}.lesson-stopwatch{font-size:12px;color:#728076;font-variant-numeric:tabular-nums;min-width:3.5ch;text-align:right}
 @media(max-width:600px){.study-metrics{gap:8px}.study-head .study-label{min-width:0;flex-wrap:wrap}}
+
+#course-account .progress-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+#course-account .progress-choices button:not(.plain){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;border-radius:12px;padding:16px 6px;font-size:13px;line-height:1.35}
+.progress-choices strong{font-size:14px;margin-bottom:5px}
+.progress-choices .secondary:hover{border-color:var(--accent)}
+.progress-choices .primary{border:1px solid transparent}
+.progress-choices span:last-of-type{font-size:12px;opacity:.85}
+.progress-choices small{margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.03em}
+.progress-choices button:nth-child(3){grid-column:1/-1}
+#course-account .progress-choices + .hint{font-size:12px;line-height:1.6}
+@media(max-width:455px){
+ #course-account{padding:24px 18px}
+ #course-account .progress-choices strong{max-width:13ch;min-height:2.7em}
+}
+@media(max-width:350px){
+ #course-account .progress-choices{grid-template-columns:1fr}
+ #course-account .progress-choices strong{max-width:none;min-height:0}
+}
