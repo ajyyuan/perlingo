@@ -1,6 +1,6 @@
 # Thirty learning days and daily reviews
 
-Local trial, December 10, 2026. Approved for local commit December 13; not published. This supersedes the twenty-day grouping for this local version; production remains Sites v47 until separately approved for publication.
+Local trial, December 10, 2026. Committed and published December 13 in Sites version 48. This supersedes the twenty-day grouping for this local version; production now includes this trial in Sites v48.
 
 ## Learning path
 
