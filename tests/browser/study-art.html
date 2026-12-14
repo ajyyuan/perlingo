@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Course illustration checks</title>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/lemmas/sprint.css">
+<link rel="stylesheet" href="/lemmas/study-card.css">
+<body class="lemma-study-page">
+<output>Checking illustrations…</output>
+<section class="course-study" style="visibility:hidden;position:absolute;inset:0;overflow:hidden"></section>
+<script type="module">
+import {loadNotes} from '/lemmas/notes-library.js';
+import {mountStudyCard} from '/lemmas/study-card.js';
+import {studyArt} from '/lemmas/study-art.js';
+const host=document.querySelector('section'),result=document.querySelector('output');
+const {notes,concepts}=await loadNotes();
+const voice={stop(){}},assets=new Map(),issues=[],wraps=new Map();
+const options={voice,heading:'',index:0,illustrated:true};
+let count=0;
+for(const note of notes){
+ if(!studyArt(note.id))continue;
+ const root=document.createElement('div');
+ const card=mountStudyCard(root,note,concepts,options);
+ const overview=root.querySelector('.word-overview');
+ host.append(overview);
+ for(const img of overview.querySelectorAll('img'))assets.set(img.src,img);
+ card.destroy();
+ count++;
+}
+const failed=(await Promise.allSettled([...assets.values()].map(img=>img.decode()))).filter(x=>x.status==='rejected');
+for(const width of [236,295,382,430]){
+ const wrapped=[];
+ for(const el of host.children)el.style.cssText='flex:none;width:'+width+'px';
+ for(const el of host.children){
+  const text=el.querySelector('h1 button'),art=el.querySelector('.study-art');
+  const box=art.getBoundingClientRect();
+  if(el.scrollWidth>width+1||box.width<80||Math.abs(box.width-box.height)>1)issues.push([width,text.textContent]);
+  if(text.offsetHeight>parseFloat(getComputedStyle(text).fontSize)*1.7)wrapped.push(text.textContent);
+ }
+ wraps.set(width,wrapped);
+}
+const root=document.createElement('div');
+const ref=mountStudyCard(root,notes[0],concepts,{...options,reference:true});
+if(root.querySelector('.study-art'))issues.push('reference leak');
+ref.destroy();
+host.remove();
+result.textContent=JSON.stringify({count,assets:assets.size,failed:failed.length,issues:issues.length,examples:issues.slice(0,6),wraps:[...wraps].map(([w,list])=>[w,list.length,list.slice(0,8)])});
+</script>
+</body></html>

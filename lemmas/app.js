@@ -1,3 +1,4 @@
+import {sampleStart,startSample,mountSamplePicker} from './illustration-preview.js';
 import {bindCourseControls} from './course-controls.js';
 import {createCourseMotion} from './course-motion.js';
 import {animateLessonPanel,stopLessonPanels} from './lesson-panel-motion.js';
@@ -48,11 +49,17 @@ const speaker='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 let account=null;
 let retryForms;
 let deck,byId,notes,concepts,data,view='home',search='',unmount=()=>{},studyCard=null;
-const retentionPreview=new URLSearchParams(location.search).get('preview')==='retention';
+const params=new URLSearchParams(location.search);
+const preview=params.get('preview');
+const retentionPreview=preview==='retention';
+const artPreview=preview==='illustrations';
+const sampleProgress=retentionPreview||artPreview;
+const sample=artPreview?sampleStart(params):null;
 const courseMotion=createCourseMotion(app,{enabled:()=>data?.answerSound!==false});
 let motionDirection=1,renderVersion=0;
 bindCourseControls(document.body,{enabled:()=>data?.answerSound!==false});
-const progressStorage=retentionPreview?sessionStorage:localStorage,progressKey=retentionPreview?KEY+':retention-preview':KEY;
+const progressStorage=sampleProgress?sessionStorage:localStorage;
+const progressKey=artPreview?KEY+sample.key:retentionPreview?KEY+':retention-preview':KEY;
 const save=()=>{if(account?.save(data))return;try{progressStorage.setItem(progressKey,JSON.stringify(data));}catch{warning.hidden=false;warning.textContent='Progress could not be saved. Keep this tab open to continue.';}};
 const stopwatch=createStopwatch();
 function pauseStopwatch(){if(stopwatch.stop()===data)save();}
@@ -129,7 +136,7 @@ function jumpToCurrentLesson(){
 
 function learning(){
  const f=flow(),c=byId.get(batchIds(idsForSet(deck,data.set),f)[f.index]);
- studyCard=mountStudyCard(app,notes.get(c.id),concepts,{voice,speak,heading:head(`Day ${Math.floor(data.set/SETS_PER_DAY)+1} · Set ${data.set+1} · Batch ${f.batch+1}`,`${String(f.index+1).padStart(2,'0')} / 10`),index:f.index});
+ studyCard=mountStudyCard(app,notes.get(c.id),concepts,{voice,speak,illustrated:true,heading:head(`Day ${Math.floor(data.set/SETS_PER_DAY)+1} · Set ${data.set+1} · Batch ${f.batch+1}`,`${String(f.index+1).padStart(2,'0')} / 10`),index:f.index});
  unmount=()=>{studyCard?.destroy();studyCard=null;};
 }
 
@@ -331,8 +338,14 @@ try{
  deck=source.map(c=>({...c,meaning:notes.get(c.id).meaning,context:library.contexts.get(c.id)}));byId=new Map(deck.map(c=>[c.id,c]));let raw;
  try{raw=JSON.parse(progressStorage.getItem(progressKey));}catch{warning.hidden=false;warning.textContent='Saved progress is unavailable. This session can still be used.';}
  if(retentionPreview&&!raw){raw=createCourseProgress(deck);const ids=deck.slice(0,10).map(c=>c.id);raw.flows[0]={...createFlow(),phase:'complete',test:{...createPracticeTest('typed',ids),done:true,index:10,firstCorrect:10}};raw.practiced[0]=10;}
- data=raw?restoreProgress(raw,deck):createCourseProgress(deck);setCourseExampleSeed(data.exampleSeed);if(!raw)save();render();
- if(!retentionPreview){account=createAccount({config:accountConfig,pack:'lemmas',storage:localStorage,
+ data=raw?restoreProgress(raw,deck):createCourseProgress(deck);setCourseExampleSeed(data.exampleSeed);
+ if(artPreview){
+  if(!raw)startSample(data,sample);
+  view='study';
+ }
+ if(!raw)save();
+ render();
+ if(!sampleProgress){account=createAccount({config:accountConfig,pack:'lemmas',storage:localStorage,
   getGuest:()=>restoreProgress(JSON.parse(localStorage.getItem(KEY)),deck),
   initialAccount:()=>createCourseProgress(deck),autoLink:true,offerGuestOnSignIn:true,
   onProgressChoice:()=>{const dialog=document.querySelector('#course-account');if(!dialog.open)dialog.showModal();},remoteFactory:lemmaRemote,
@@ -340,7 +353,18 @@ try{
   apply:p=>{stopwatch.discard();dictation.cancel();answerAudio.stop();data=restoreProgress(p,deck);roadmapSelection=null;pendingPathChange=null;setCourseExampleSeed(data.exampleSeed);view='home';render();},
   onStorageError:()=>{warning.hidden=false;warning.textContent='Account progress could not be saved. Open Account for details.';}
  });
- account.mount();account.start();}else{document.querySelector('#account-open').hidden=true;warning.hidden=false;warning.innerHTML='Sample progress · your course is unchanged <button class="plain" id="reset-sample">Reset sample</button>';document.querySelector('#reset-sample').onclick=()=>{progressStorage.removeItem(progressKey);location.reload();};}
+ account.mount();account.start();
+ }else{
+  document.querySelector('#account-open').hidden=true;
+  warning.hidden=false;
+  warning.innerHTML='Sample progress · your course is unchanged <button class="plain" id="reset-sample">Reset sample</button>';
+  if(artPreview)mountSamplePicker(warning,sample);
+  document.querySelector('#reset-sample').onclick=()=>{
+   stopwatch.discard();
+   progressStorage.removeItem(progressKey);
+   location.reload();
+  };
+ }
 
 }catch(error){app.innerHTML='<p>The deck could not load. Please reload this page.</p>';console.error(error);}
 

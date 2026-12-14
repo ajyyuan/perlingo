@@ -664,3 +664,13 @@ Usage-example clipping fix (December 13, local): example changes retain natural 
 
 
 Verb keyboard focus refinement (December 13, local): while a chart is enlarged, its underlying keyboard-focus outline is suppressed; the enlarged chart retains the selected-form highlight. Closing the enlargement restores the ordinary focus outline. Browser verified both states during form-key navigation and Escape. The user is satisfied with the remaining transitions; further transition redesign is paused. Uncommitted.
+
+### Illustrated study cards (local prototype)
+
+With `npm run dev`, open [the five-card preview](http://127.0.0.1:5173/illustration-preview/index.html). Use the arrows or Next word to compare llevar, casa, abrir, café and ir. Hide art / Show art changes the presentation for this visit. Each illustration represents one sense and stays fixed across form changes. The preview uses the shared study card without recording lesson progress or changing assessments. It lives outside the static build. See [art prompts and assets](illustration-preview/prompts.md).
+
+### Illustrated learning across all 30 days
+
+The local course shows illustrations on 1,265 of 1,500 learning cards. The other 235 stay text-only. Lookup cards and assessments have no study art. See the [illustration guide](docs/course-illustrations.md) for selection, assets, prompts and checks.
+
+Try [Day 21, batch 3](http://127.0.0.1:5173/lemmas/?preview=illustrations&day=21&batch=3). Use the day and batch selectors to jump to any of the 150 starting points. Each has separate sample progress in this tab, with account sync disabled. Reset sample returns to its starting card. Normal lessons use the usual progress store.

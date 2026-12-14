@@ -147,3 +147,63 @@
 
 /* Keyboard selection is visible in the enlarged chart, not framed behind it. */
 :is(.course-study,.word-note,.shared-forms) .va-chart.va-zoom-origin:focus-visible{outline:none}
+
+/* Learning cues. Reserve space before decoding, even during card motion. */
+.course-study .word-overview:has(.study-art) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) min(43%,184px);
+  column-gap:10px;
+  align-content:center;
+  container-type:inline-size;
+}
+.study-art {
+  grid-area:1 / 2 / 4;
+  align-self:center;
+  display:grid;
+  align-items:center;
+  aspect-ratio:1;
+  color:var(--accent);
+  text-align:center;
+}
+.study-art img {display:block;width:100%;height:auto;object-fit:contain}
+.study-art:is(.art-both,.art-either) {grid-template-columns:1fr auto 1fr;font-size:22px}
+.study-art.art-since {grid-template-rows:78% 22%;font-size:16px;font-weight:500}
+.study-art.art-since img {width:78%;justify-self:center}
+.word-overview:has(.study-art) h1 {align-self:end}
+.word-overview:has(.study-art) .word-type {align-self:center}
+.word-overview:has(.study-art) .meaning-main {align-self:start;text-wrap:pretty;font-size:22px}
+@container (max-width:370px) {
+  .word-overview:has(.study-art) h1 {font-size:clamp(26px,11cqi,36px)}
+  .word-overview:has(.study-art) .word-type {font-size:13px}
+  .word-overview:has(.study-art) .course-rank {margin-left:4px}
+  .word-overview:has(.study-art) .meaning-main {grid-column:1/-1;font-size:20px}
+  .study-art {grid-row:1/3}
+}
+.study-art.art-sheet {
+  position:relative;
+  overflow:hidden;
+  width:100%;
+}
+.study-art.art-sheet img {
+  position:absolute;
+  width:400%;
+  max-width:none;
+  left:calc(-100% * var(--column));
+  top:calc(-100% * var(--row));
+}
+.word-overview:has(.art-wide) h1 {grid-column:1/-1;font-size:clamp(26px,10cqi,42px)}
+.study-art.art-wide {grid-row:2/4}
+@container (max-width:370px) {
+  .word-overview:has(.art-wide) .meaning-main {grid-column:1;font-size:18px;overflow-wrap:anywhere}
+}
+.sample-picker {display:inline-flex;gap:6px;margin-inline:6px}
+.sample-picker select {background:transparent;color:inherit;border:none;font:inherit;padding:6px 0;cursor:pointer}
+.calendar-mark {
+  position:absolute;
+  inset:26% 0 0;
+  display:grid;
+  place-items:center;
+  font-size:clamp(15px,6cqi,24px);
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
