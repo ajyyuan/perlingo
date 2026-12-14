@@ -6,14 +6,14 @@ export function animateNavigationReview(stage,outgoing,incoming,{kind='home',dir
  const preference=matchMedia('(prefers-reduced-motion: reduce)');let finished=false;
  const onHidden=()=>{if(document.hidden)settle();},onReduced=e=>{if(e.matches)settle();};
  const settle=()=>{if(finished)return;finished=true;animations.forEach(a=>a.cancel());outgoing.hidden=true;incoming.hidden=false;incoming.inert=false;stage.classList.add('entry-settled');document.removeEventListener('visibilitychange',onHidden);preference.removeEventListener('change',onReduced);};
- incoming.hidden=false;incoming.inert=true;outgoing.inert=true;
+ incoming.hidden=false;incoming.inert=kind!=='day';outgoing.inert=true;
  if(reducedMotion||document.hidden){settle();return settle;}
  const sign=kind==='home'?-1:direction;
  const play=(el,frames,options)=>{if(el)animations.push(el.animate(frames,{fill:'both',...options}));};
  const outgoingScenes=kind==='day'?[...outgoing.querySelectorAll('.chapter-banner,.trail,.next-chapter')]:[outgoing];
  const incomingScenes=kind==='day'?[...incoming.querySelectorAll('.chapter-banner,.trail,.next-chapter')]:[incoming];
- if(kind==='day')outgoing.querySelector('.journey-heading')?.style.setProperty('visibility','hidden');
- outgoingScenes.forEach(el=>play(el,[{transform:'none',opacity:1},{transform:`translateX(${-sign*110}%) scale(.94)`,opacity:.25}],{duration:beat.exit*1000,easing:'cubic-bezier(.55,0,.8,.35)'}));
+ if(kind==='day')outgoing.querySelectorAll('.journey-heading,.journey-return,.journey-side').forEach(el=>el.style.setProperty('visibility','hidden'));
+ outgoingScenes.forEach(el=>play(el,[{transform:'none',opacity:1},{transform:`translateX(${-sign*110}%) scale(.94)`,opacity:kind==='day'?0:.25}],{duration:beat.exit*1000,easing:'cubic-bezier(.55,0,.8,.35)'}));
  incomingScenes.forEach(el=>play(el,[{transform:`translateX(${sign*105}%) scale(.96)`},{transform:`translateX(${-sign*12}px) scale(1.006)`,offset:.78},{transform:'none'}],{delay:beat.slideDelay*1000,duration:beat.slide*1000,easing:'cubic-bezier(.16,1,.3,1)'}));
  // Individual translate/scale preserve the trail nodes’ layout-centering transform.
  const parts=[incoming.querySelector('.chapter-banner'),...incoming.querySelectorAll('.trail-stop'),incoming.querySelector('.next-chapter')].filter(Boolean);

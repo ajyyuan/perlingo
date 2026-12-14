@@ -5,7 +5,7 @@ function fixture(){
  const animations=[],listeners=new Map();
  globalThis.document={hidden:false,addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};
  globalThis.matchMedia=()=>({matches:false,addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)});
- const el=()=>({hidden:false,inert:false,animate(frames,options){let resolve;const a={frames,options,finished:new Promise(r=>resolve=r),cancel(){a.cancelled=true;resolve();},resolve:()=>resolve()};animations.push(a);return a;}});
+ const el=()=>({hidden:false,inert:false,style:{setProperty(){}},animate(frames,options){let resolve;const a={frames,options,finished:new Promise(r=>resolve=r),cancel(){a.cancelled=true;resolve();},resolve:()=>resolve()};animations.push(a);return a;}});
  const outgoing=el(),incoming=el();outgoing.querySelector=()=>null;outgoing.querySelectorAll=()=>[el(),el(),el()];incoming.querySelector=()=>el();incoming.querySelectorAll=()=>[el(),el(),el()];
  const stage={classList:{add(v){stage.state=v;}}};return {outgoing,incoming,stage,animations,listeners};
 }
@@ -32,4 +32,33 @@ test('content motion preserves roadmap layout transforms through settlement',()=
   assert.equal(animation.frames.at(-1).scale,'1');
  }
  stop();
+});
+
+test('day navigation exposes updated sidebar immediately and permits interruption',()=>{
+ const f=fixture(),hidden=[];
+ const select=f.outgoing.querySelectorAll;
+ f.outgoing.querySelectorAll=selector=>selector.includes('.journey-side')
+  ? ['heading','return','sidebar'].map(name=>({style:{setProperty(key,value){hidden.push([name,key,value]);}}}))
+  : select(selector);
+ const stop=animateNavigationReview(f.stage,f.outgoing,f.incoming,{kind:'day'});
+ assert.equal(f.incoming.inert,false);
+ assert.deepEqual(hidden.map(([name,key,value])=>[name,key,value]),[
+  ['heading','visibility','hidden'],['return','visibility','hidden'],['sidebar','visibility','hidden']
+ ]);
+ assert.ok(f.animations.length>0);stop();
+ const home=fixture(),stopHome=animateNavigationReview(home.stage,home.outgoing,home.incoming,{kind:'home'});
+ assert.equal(home.incoming.inert,true);stopHome();
+});
+
+test('departing days are fully invisible when their shorter slide ends in either direction',()=>{
+ for(const direction of [-1,1]){
+  const f=fixture(),stop=animateNavigationReview(f.stage,f.outgoing,f.incoming,{kind:'day',direction});
+  const departures=f.animations.slice(0,3);
+  for(const a of departures){
+   assert.equal(a.frames.at(-1).opacity,0);
+   assert.equal(a.options.fill,'both');
+   assert.ok(a.options.duration<f.animations[3].options.delay+f.animations[3].options.duration);
+  }
+  stop();
+ }
 });
