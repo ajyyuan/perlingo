@@ -2,7 +2,7 @@ import {normalizeAudioText} from './azure-voices.js';
 import {audioBaseUrl} from './audio-host.js';
 
 // All synthesis happens offline. Playback fetches existing recordings only.
-export function createRecordedPronouncer({loadManifest,makeAudio,fallback,loadFeminineManifest=()=>null,baseUrl=audioBaseUrl,clipOverrides={},fallbackText=text=>text,beforeSpeak=()=>{},prepareAudio=(_audio,url)=>({url,release(){}})}){
+export function createRecordedPronouncer({loadManifest,makeAudio,fallback,volume=1,loadFeminineManifest=()=>null,baseUrl=audioBaseUrl,clipOverrides={},fallbackText=text=>text,beforeSpeak=()=>{},prepareAudio=(_audio,url)=>({url,release(){}})}){
  let generation=0,audio=null,reportState=null,timer=null,manifestPromise,femininePromise,releaseOutput=()=>{},outputAbort;
  const load=()=>manifestPromise??=Promise.resolve().then(loadManifest).catch(()=>{manifestPromise=null;return null;});
  const loadFeminine=()=>femininePromise??=Promise.resolve().then(loadFeminineManifest).catch(()=>{femininePromise=null;return null;});
@@ -18,7 +18,7 @@ export function createRecordedPronouncer({loadManifest,makeAudio,fallback,loadFe
    const file=manifest?.clips?.[locale]?.[normalizeAudioText(text)];
    const override=clipOverrides[voice]?.[locale]?.[normalizeAudioText(text)];
    if(!file&&!override){useFallback();return;}
-   audio=makeAudio();audio.preload='auto';outputAbort=new AbortController();const output=await prepareAudio(audio,override||baseUrl+file,{signal:outputAbort.signal});if(!current()){output.release();return;}releaseOutput=output.release;audio.src=output.url;audio.volume=1;
+   audio=makeAudio();audio.preload='auto';outputAbort=new AbortController();const output=await prepareAudio(audio,override||baseUrl+file,{signal:outputAbort.signal});if(!current()){output.release();return;}releaseOutput=output.release;audio.src=output.url;audio.volume=volume;
    audio.onplaying=()=>{if(current()){clearTimeout(timer);timer=null;report({state:'playing',message:''});}};
    audio.onended=()=>{if(current()){release();report({state:'idle',message:''});}};
    audio.onerror=useFallback;

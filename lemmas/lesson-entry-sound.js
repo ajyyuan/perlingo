@@ -29,7 +29,7 @@ export function createLessonEntrySound({enabled=()=>true,AudioContext=globalThis
    let smooth=0;for(let i=0;i<samples.length;i++){smooth=profile.smooth*smooth+(1-profile.smooth)*(Math.random()*2-1);samples[i]=smooth;}
    noise.buffer=buffer;filter.type=profile.filter;filter.Q.value=profile.q;
    automate(filter.frequency,t=>profile.cutoff+profile.range*speed(t)+350*Math.sin(Math.min(1,t/timing.exit)*Math.PI));
-   automate(gain.gain,t=>profile.air*taper(t,duration)*(.022+.22*speed(t)+.055*Math.sin(Math.min(1,t/timing.exit)*Math.PI)**2)*(profile.flutter?.7+.3*Math.sin(t*profile.flutter*Math.PI*2):1));
+   automate(gain.gain,t=>2.5*profile.air*taper(t,duration)*(.022+.22*speed(t)+.055*Math.sin(Math.min(1,t/timing.exit)*Math.PI)**2)*(profile.flutter?.7+.3*Math.sin(t*profile.flutter*Math.PI*2):1));
    noise.connect(filter);filter.connect(gain);
    const pan=context.createStereoPanner?.();
    if(pan){automate(pan.pan,t=>Math.max(-.6,Math.min(.6,direction*(slide(t)*.65-.1))));gain.connect(pan);pan.connect(context.destination);}else gain.connect(context.destination);
@@ -37,7 +37,7 @@ export function createLessonEntrySound({enabled=()=>true,AudioContext=globalThis
    if(profile.swooshOnly)return;
    const tone=(frequency,envelope,pitch)=>{
     const source=context.createOscillator(),gain=context.createGain();source.type=profile.wave;
-    automate(source.frequency,t=>frequency*pitch(t));automate(gain.gain,envelope);
+    automate(source.frequency,t=>frequency*pitch(t));automate(gain.gain,t=>2.5*envelope(t));
     source.connect(gain);gain.connect(context.destination);track(source,[source,gain]);
    };
    // A rounded elastic body follows the incoming panel rather than striking at a timestamp.

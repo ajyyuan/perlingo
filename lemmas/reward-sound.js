@@ -12,7 +12,7 @@ export const rewardCues={
  day:[[260,0,.2,.035,'sine',520],[160,beat.impact,.16,.15,'sine',65],...mallet(523.25,beat.impact,.095),...mallet(587.33,.5,.06),...mallet(659.25,beat.words,.05),...mallet(783.99,beat.score,.055),...mallet(987.77,beat.batch,.06),...mallet(1046.5,beat.dayFinale,.075,.8),
   [261.63,beat.dayFinale,.75,.045,'triangle'],[329.63,beat.dayFinale,.7,.035,'sine'],[392,beat.dayFinale,.7,.03,'sine']],
  progress:[[220,.03,.25,.03,'sine',660],[140,beat.pathImpact,.16,.11,'sine',60],...mallet(523.25,beat.pathImpact,.055),...mallet(659.25,beat.pathTrace,.035),...mallet(783.99,beat.pathNext,.05)],
- select:[[720,0,.065,.035,'sine',960],[1440,.02,.09,.009,'sine']]
+ select:[[720,0,.065,.1225,'sine',960],[1440,.02,.09,.0315,'sine']]
 };
 export function createRewardSound({enabled=()=>true,AudioContext=globalThis.AudioContext||globalThis.webkitAudioContext}={}){
  let context,generation=0;const nodes=new Set();
@@ -27,7 +27,7 @@ export function createRewardSound({enabled=()=>true,AudioContext=globalThis.Audi
    for(const [hz,delay,duration,level,type='sine',endHz=hz] of score){
     const osc=context.createOscillator(),gain=context.createGain(),at=context.currentTime+Math.max(0,delay-elapsed),entry={osc,gain};nodes.add(entry);
     osc.type=type;osc.frequency.setValueAtTime(hz,at);osc.frequency.exponentialRampToValueAtTime(endHz,at+Math.min(duration,.15));
-    gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(level,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+    gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(level*(kind==='select'?1:2.5),at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
     osc.connect(gain);gain.connect(context.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();nodes.delete(entry);};osc.start(at);osc.stop(at+duration+.02);
    }
   }).catch(()=>{if(id===generation)stop();});}catch{stop();}

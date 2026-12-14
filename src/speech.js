@@ -6,7 +6,7 @@ export function matchingVoices(voices,locale,{exactLocale=false}={}){
  return voices.filter(v=>exactLocale?localeKey(v.lang)===target:localeKey(v.lang).split('-')[0]===language).sort((a,b)=>score(b)-score(a));
 }
 
-export function createPronouncer(synth,Utterance){
+export function createPronouncer(synth,Utterance,{volume=1}={}){
  let request=0,utterance=null,timer=null,waiting=null,reportState=null;
  const clear=()=>{clearTimeout(timer);timer=null;if(waiting)synth?.removeEventListener('voiceschanged',waiting);waiting=null;};
  function stop(){request++;clear();utterance=null;synth?.cancel();reportState?.({state:'idle',message:''});reportState=null;}
@@ -23,7 +23,7 @@ export function createPronouncer(synth,Utterance){
    if(index>=voices.length){utterance=null;fail();return;}
    const voice=voices[index],u=new Utterance(text.normalize('NFC').replace(/[’‘]/g,"'"));
    // Keep a reference until completion; some browser engines lose local utterances.
-   utterance=u;u.voice=voice;u.lang=voice.lang;u.rate=.85;u.volume=1;
+   utterance=u;u.voice=voice;u.lang=voice.lang;u.rate=.85;u.volume=volume;
    const current=()=>id===request&&utterance===u;
    const retry=()=>{if(!current())return;utterance=null;clearTimeout(timer);synth.cancel();play(voices,index+1);};
    u.onstart=()=>{if(current()){clearTimeout(timer);notify('playing');}};

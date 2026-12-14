@@ -38,7 +38,7 @@ import {createLemmaVoice} from './pronunciation.js';
 const app=document.querySelector('#app'),warning=document.querySelector('#storage');
 const voice=createLemmaVoice({onOpen:()=>{courseMotion.stopSound();dictation.cancel();completionFeedback.stop();answerAudio.stop();}});
 voice.watchCard(app);
-const answerAudio=createAnswerFeedback(voice,window.AudioContext||window.webkitAudioContext,{cueGain:.055*10});
+const answerAudio=createAnswerFeedback(voice,window.AudioContext||window.webkitAudioContext,{cueGain:.055*10*2.5});
 const dictation=createRecordedDictation({
  onText:text=>{const input=app.querySelector('#answer');if(input&&!input.readOnly){const test=activeTest(),card=byId.get(test.queue[test.index]);const cleaned=cleanDictation(text,test.kind==='context'?card.context.answers:[],test.kind==='context'?card.context:null);input.value=cleaned;test.draft=cleaned;save();input.focus();}},
  onStatus:(state,message)=>{const b=app.querySelector('[data-action="dictate"]');if(b){const busy=['starting','listening','transcribing'].includes(state);b.dataset.listening=String(busy);b.dataset.state=state;const label=state==='transcribing'?'Cancel transcription':busy?'Stop dictation':'Dictate answer';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(busy));b.title=['error','ended'].includes(state)&&message?message:label;b.setAttribute('aria-description',['error','ended'].includes(state)?message:'');}}

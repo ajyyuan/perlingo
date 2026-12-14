@@ -51,7 +51,7 @@ let reviews={};try{reviews=JSON.parse(localStorage.getItem(key)||'{}')||{};}catc
 let selected=cases.some(c=>c[0]===location.hash.slice(1))?location.hash.slice(1):cases[0][0],cleanup=()=>{},generation=0;
 const sound=createCompletionFeedback({enabled:()=>Boolean(host.querySelector('[data-sound]')?.checked)});
 const voice={stop(){},speak(){},watchCard(){return ()=>{};}};
-const originalAnswerSound=createAnswerFeedback(voice,globalThis.AudioContext||globalThis.webkitAudioContext,{cueGain:.055*10});
+const originalAnswerSound=createAnswerFeedback(voice,globalThis.AudioContext||globalThis.webkitAudioContext,{cueGain:.055*10*2.5});
 const originalCardSound=createRewardSound({enabled:()=>entrySoundEnabled&&!document.hidden});
 function stopOriginalSounds(){originalAnswerSound.stop();originalCardSound.stop();}
 let bank,deck,entrySoundEnabled=true,entryOption='felt';

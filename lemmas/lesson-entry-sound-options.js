@@ -2,7 +2,7 @@
 const base={smooth:.7,filter:'bandpass',q:.55,cutoff:450,range:1900,air:1,body:185,bodyLevel:1,bend:.65,spring:0,wave:'sine',notes:[392,523.25,659.25,783.99,1046.5],level:.012,tail:.16,envelope:2,flutter:0,harmonic:0};
 export const entrySoundOptions=[
  {id:'silk',name:'Silk',description:'Airy glide with soft, overlapping tonal trails. The previous version.',...base},
- {...base,id:'felt',name:'Felt',description:'Low, cushioned movement; soft brushed air and almost no sparkle.',smooth:.9,filter:'lowpass',cutoff:220,range:750,air:1.3,body:110,bodyLevel:.7,bend:.3,notes:[196,220,261.63,293.66,329.63],level:.008,tail:.22},
+ {...base,id:'felt',name:'Felt',description:'Low, cushioned movement; soft brushed air and almost no sparkle.',smooth:.9,filter:'lowpass',cutoff:220,range:750,air:1.3,body:110,bodyLevel:.7,bend:.3,notes:[196,220,261.63,293.66,329.63],level:.012,tail:.22},
  {...base,id:'glass',name:'Glass',description:'Clear, luminous swells with ringing overtones.',smooth:.4,cutoff:1800,range:2600,air:.35,bodyLevel:.3,notes:[784,1046.5,1318.51,1567.98,2093],level:.014,harmonic:2.01,tail:.3},
  {...base,id:'water',name:'Water',description:'Resonant liquid movement and soft, bending droplets.',smooth:.8,q:4,cutoff:280,range:1450,air:1.4,body:250,bend:1.5,spring:.15,notes:[392,493.88,587.33,659.25,784],level:.017,tail:.22},
  {...base,id:'rubber',name:'Rubber',description:'A playful elastic stretch, rounded bounce and springy settling.',smooth:.85,cutoff:220,range:850,air:.45,body:140,bodyLevel:2,bend:1.8,spring:.35,wave:'triangle',notes:[196,246.94,293.66,392,493.88],level:.017,tail:.08},
