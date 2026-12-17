@@ -673,6 +673,6 @@ With `npm run dev`, open [the five-card preview](http://127.0.0.1:5173/illustrat
 
 ### Illustrated learning across all 30 days
 
-The local course shows illustrations on 1,265 of 1,500 learning cards. The other 235 stay text-only. Lookup cards and assessments have no study art. See the [illustration guide](docs/course-illustrations.md) for selection, assets, prompts and checks.
+The local course shows illustrations on 1,265 of 1,500 learning cards. The other 235 stay text-only. Lookup cards, recall, tests and spaced reviews show the same artwork through answer feedback. See the [illustration guide](docs/course-illustrations.md) for selection, assets, prompts and checks.
 
 Try [Day 21, batch 3](http://127.0.0.1:5173/lemmas/?preview=illustrations&day=21&batch=3). Use the day and batch selectors to jump to any of the 150 starting points. Each has separate sample progress in this tab, with account sync disabled. Reset sample returns to its starting card. Normal lessons use the usual progress store.

@@ -2,7 +2,7 @@
 
 All 30 days have illustrated learning cards. The current deck shows art on 1,265 of 1,500 cards, with 39 to 47 illustrated cards per day. Some pictures recur where the examples share a meaning or setting. A picture is a cue for one use. It stays in place when the learner changes a verb form. A person, number or tense in another form can differ from the picture.
 
-Only learning opts in. Lookup, notes and recall stay image-free. Art is decorative, with the word, definitions, examples and audio still available if a file fails. A missing mapping leaves the original layout intact. No AI service runs in the app.
+Learning cards, lookup cards and all assessment prompts use the same illustration for each course ID, including during feedback. Standalone notes stay image-free. The image represents the learning card and may illustrate a different sense from a particular test sentence. Art is decorative, with the word, definitions, examples and audio still available if a file fails. A missing mapping leaves the original layout intact. No AI service runs in the app.
 
 ## Choosing and maintaining a cue
 
@@ -16,8 +16,8 @@ The [local assets](../lemmas/illustrations/) include 39 standalone WebPs and 61 
 
 Run `npm run dev` and open [the sample lesson](http://127.0.0.1:5173/lemmas/?preview=illustrations&day=21&batch=3). Use the day and batch selectors to change starting points. Each starting point resumes its own sample progress for this tab. Reset sample clears only that sample. The sample skips account sync. Normal lessons use the usual progress storage.
 
-- Try Day 17 batch 4 for *enero*, Day 17 batch 5 for *responsabilidad* and Day 30 batch 5 for the end of the deck. Start recall after ten words and check that visual cues disappear.
-- Run `node --test tests/lemma-study-card.test.js` for ID, batch, asset and sample coverage. The [browser check](http://127.0.0.1:5173/tests/browser/study-art.html) mounts the illustrated overviews at four widths and reports image decoding, overflow, headword wrapping and a reference-card check. The check loads all the art.
+- Try Day 17 batch 4 for *enero*, Day 17 batch 5 for *responsabilidad* and Day 30 batch 5 for the end of the deck. Start recall after ten words and check that each illustrated word keeps its image through feedback.
+- Run `node --test tests/lemma-study-card.test.js` for ID, batch, asset and sample coverage. The [browser check](http://127.0.0.1:5173/tests/browser/study-art.html) mounts the illustrated overviews at four widths and reports image decoding, overflow, headword wrapping and reference-card and quiz checks. The check loads all the art.
 - Review the actual art against the examples when changing either. Automated layout checks cannot judge the teaching sense.
 
 ## Built-in imagegen prompts

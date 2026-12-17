@@ -207,3 +207,25 @@
   font-weight:650;
   font-variant-numeric:tabular-nums;
 }
+
+/* The illustration accompanies the prompt through submission and correction. */
+.quiz .illustrated-prompt:has(.study-art) {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) min(28%,148px);
+ align-items:center;
+ gap:20px;
+ margin:26px 0 24px;
+}
+.quiz .illustrated-prompt:has(.study-art) :is(.word,.context-translation,.test-cue) {margin:0}
+.quiz .illustrated-prompt:has(.study-art) .word {font-size:clamp(32px,5vw,56px);text-wrap:pretty}
+.quiz .illustrated-prompt:has(.study-art) .long-word {font-size:clamp(26px,3vw,36px)}
+.quiz .illustrated-prompt:has(.study-art) .test-cue {margin-top:12px;line-height:1.5}
+.quiz .illustrated-prompt .study-art {grid-area:1/2;width:100%;container-type:inline-size}
+.quiz .illustrated-prompt .calendar-mark {font-size:clamp(14px,16cqi,22px)}
+.quiz .illustrated-prompt + .context-sentence {margin-top:0}
+@media(max-width:600px){
+ .quiz .illustrated-prompt:has(.study-art) {gap:12px;margin:20px 0;grid-template-columns:minmax(0,1fr) min(32%,110px)}
+ .quiz .illustrated-prompt:has(.study-art) .word {font-size:clamp(25px,7vw,34px)}
+ .quiz .illustrated-prompt:has(.study-art) .context-translation {font-size:18px}
+ .quiz .illustrated-prompt .art-since {font-size:13px}
+}

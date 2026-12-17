@@ -4,7 +4,7 @@ The soft gouache scenes cue the meaning in the example. Each stays fixed as form
 
 Day 1 of the [illustrated course](course-illustrations.md) uses 38 transparent 400 × 400 WebP files for 41 cards. Both uses of *que*, plus *suyo*, *lo*, *más*, *me*, *pero*, *nos* and *te*, remain text-only because a scene could point to the wrong referent or grammatical relationship. The two drinks use a plus sign for *y* and a slash for *o*. The house with a timeline shows the starting year in the *desde* example. The calendar on *año* refers to the twelve months in its sentence.
 
-Only the learning flow opts into [study art](../lemmas/study-art.js). Match on full course IDs and check the actual example including the default conjugation for verbs. Keep reference overlays and all recall prompts free of cues. The browser loads the current card's local assets without a generation service.
+Learning, lookup and quizzes share [study art](../lemmas/study-art.js). Match on full course IDs and check the actual example including the default conjugation for verbs. The browser loads the current card's local assets without a generation service.
 
 ## Review
 

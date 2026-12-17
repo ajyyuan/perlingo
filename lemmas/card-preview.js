@@ -24,7 +24,7 @@ export function bindCardPreview({notes,concepts,voice,onOpen=()=>{}}){
   onOpen();voice.stop();const dialog=document.createElement('dialog');dialog.className='lemma-card-preview';dialog.setAttribute('aria-label',`${note.word} · course card`);
   dialog.innerHTML='<button class="plain preview-close" aria-label="Close course card">×</button><div class="preview-content"></div>';
   document.body.append(dialog);
-  const card=mountStudyCard(dialog.querySelector('.preview-content'),note,concepts,{voice,heading:'',index:0,reference:true});
+  const card=mountStudyCard(dialog.querySelector('.preview-content'),note,concepts,{voice,heading:'',index:0,reference:true,illustrated:true});
   bindLookupAudioShortcuts(dialog);
   dialog.querySelector('.preview-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{voice.stop();removeAfterExit(dialog,()=>card.destroy());if(anchor?.isConnected)anchor.focus({preventScroll:true});},{once:true});
   dialog.addEventListener('click',event=>{const b=event.target.closest('[data-speak]');if(b&&!b.closest('.word-note'))voice.speak(b.dataset.speak,'es-ES','Spanish',()=>{});if(event.target.closest('[data-action="notes"]'))card.openNotes();});

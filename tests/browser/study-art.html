@@ -11,7 +11,7 @@
 <script type="module">
 import {loadNotes} from '/lemmas/notes-library.js';
 import {mountStudyCard} from '/lemmas/study-card.js';
-import {studyArt} from '/lemmas/study-art.js';
+import {studyArt,mountQuestionArt} from '/lemmas/study-art.js';
 const host=document.querySelector('section'),result=document.querySelector('output');
 const {notes,concepts}=await loadNotes();
 const voice={stop(){}},assets=new Map(),issues=[],wraps=new Map();
@@ -41,8 +41,17 @@ for(const width of [236,295,382,430]){
 }
 const root=document.createElement('div');
 const ref=mountStudyCard(root,notes[0],concepts,{...options,reference:true});
-if(root.querySelector('.study-art'))issues.push('reference leak');
+if(!root.querySelector('.study-art'))issues.push('missing reference art');
 ref.destroy();
+for(const prompt of ['<h1 class="word">word</h1><p class="test-cue">cue</p>','<p class="context-translation">meaning</p><h1 class="context-sentence">___</h1>']){
+ root.innerHTML='<section class="quiz">'+prompt+'<form></form></section>';
+ const original=root.innerHTML;
+ mountQuestionArt(root,'unmapped');
+ if(root.innerHTML!==original)issues.push('changed unmapped question');
+ mountQuestionArt(root,notes[0].id);
+ if(!root.querySelector('.illustrated-prompt .study-art')||!root.querySelector('.quiz > form')||
+    !root.querySelector('.illustrated-prompt .test-cue, .quiz > .context-sentence'))issues.push('quiz layout');
+}
 host.remove();
 result.textContent=JSON.stringify({count,assets:assets.size,failed:failed.length,issues:issues.length,examples:issues.slice(0,6),wraps:[...wraps].map(([w,list])=>[w,list.length,list.slice(0,8)])});
 </script>
